@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import Compass from '../components/Compass.astro';
 import ContactList from '../components/ContactList.astro';
+import QrCodes from '../components/QrCodes.astro';
 import Icon from '../components/Icon.astro';
 import site from '../data/site.json';
 import services from '../data/services.json';
@@ -106,6 +107,7 @@ const faqSchema = {
         <h2>預約與聯絡</h2>
         <p>{site.booking.note}</p>
         <p class="meta"><Icon name="clock" /> {site.hours}</p>
+        <QrCodes />
       </div>
       <ContactList variant="large" />
     </div>

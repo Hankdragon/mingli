@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import ContactList from '../components/ContactList.astro';
+import QrCodes from '../components/QrCodes.astro';
 import Icon from '../components/Icon.astro';
 import site from '../data/site.json';
 import services from '../data/services.json';
@@ -23,6 +24,7 @@ const checklist = [
       <section aria-labelledby="ways">
         <h2 id="ways" class="visually-hidden">聯絡方式</h2>
         <ContactList variant="large" />
+        <div class="qr-block"><QrCodes /></div>
       </section>
 
       <div class="side">
@@ -47,6 +49,7 @@ const checklist = [
   .head p { color: var(--ink-soft); font-size: var(--step-1); }
   .grid { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: clamp(2rem, 6vw, 5rem); align-items: start; }
   @media (max-width: 59.99rem) { .grid { grid-template-columns: 1fr; } }
+  .qr-block { margin-top: 2rem; }
   .side { display: grid; gap: 1.25rem; }
   .box { background: var(--paper-2); padding: 1.5rem 1.75rem; border-radius: 4px; }
   .box h2 { font-size: var(--step-1); margin-bottom: 0.75rem; }

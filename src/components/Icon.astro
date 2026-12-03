@@ -1,5 +1,5 @@
 ---
-interface Props { name: 'line' | 'phone' | 'mail' | 'instagram' | 'facebook' | 'clock' | 'pin' | 'sun' | 'moon' | 'auto' | 'monitor'; }
+interface Props { name: 'line' | 'wechat' | 'phone' | 'mail' | 'instagram' | 'facebook' | 'clock' | 'pin' | 'sun' | 'moon' | 'auto' | 'monitor'; }
 const { name } = Astro.props;
 ---
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
@@ -7,6 +7,14 @@ const { name } = Astro.props;
     <>
       <path d="M12 3.5c-5 0-9 3.2-9 7.2 0 3.6 3.2 6.6 7.5 7.1.4.1.6.4.5.8l-.3 1.9c-.1.5.4.8.8.6 2.6-1.5 7.2-4.6 8.6-7.2.6-1 .9-2.1.9-3.2 0-4-4-7.2-9-7.2Z" />
       <path d="M7.5 9v3.5h1.7M11 9v3.5M13 12.5V9l2.2 3.5V9M18.5 9h-1.8v3.5h1.8M16.7 10.75h1.6" stroke-width="1.3" />
+    </>
+  )}
+  {name === 'wechat' && (
+    <>
+      <path d="M9.5 4C5.4 4 2.5 6.6 2.5 9.8c0 1.8.9 3.3 2.4 4.4l-.6 2 2.3-1.2c.9.3 1.9.4 2.9.4" />
+      <path d="M15 9.5c-3.6 0-6.5 2.3-6.5 5.1s2.9 5.1 6.5 5.1c.8 0 1.6-.1 2.3-.3l2.2 1.1-.6-1.8c1.5-.9 2.6-2.4 2.6-4.1 0-2.8-2.9-5.1-6.5-5.1Z" />
+      <circle cx="7.2" cy="8.6" r="0.5" fill="currentColor" /><circle cx="11.6" cy="8.6" r="0.5" fill="currentColor" />
+      <circle cx="12.9" cy="14" r="0.5" fill="currentColor" /><circle cx="17.1" cy="14" r="0.5" fill="currentColor" />
     </>
   )}
   {name === 'phone' && <path d="M6.6 3.5h2.6l1.4 4-1.9 1.3a11 11 0 0 0 6.5 6.5l1.3-1.9 4 1.4v2.6a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.6 5.7a2 2 0 0 1 2-2.2Z" />}
