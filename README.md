@@ -1,4 +1,4 @@
-# 觀象堂｜命理服務網站
+# 命理諮詢｜命理服務網站
 
 八字論命、文王卦、易經解卦、風水地理的服務宣傳網站。Astro 靜態網站，推上 GitHub 後由 GitHub Actions 自動部署到 GitHub Pages。
 
