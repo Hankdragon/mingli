@@ -34,5 +34,6 @@ npm run dev
 - `/` 首頁：羅盤主視覺、服務項目、預約流程、常見問題、聯絡方式
 - `/services/bazi/`、`/services/liuyao/`、`/services/yijing/`、`/services/fengshui/` 各服務介紹
 - `/contact/` 預約與聯絡
+- 繁體／簡體：只要維護繁體內容，建置時 `scripts/zh-hans.mjs` 會自動產生 `/zh-hans/` 簡體版（OpenCC 轉換，含詞彙轉換）
 - 淺色／深色／跟隨系統三種外觀，手機版底部有固定的預約按鈕
-- SEO：sitemap、robots.txt、Open Graph、結構化資料（ProfessionalService、FAQPage、BreadcrumbList）
+- SEO：hreflang 繁簡對照、sitemap、robots.txt、Open Graph、結構化資料（ProfessionalService、FAQPage、BreadcrumbList）
