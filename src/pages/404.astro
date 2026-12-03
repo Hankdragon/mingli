@@ -1,0 +1,19 @@
+---
+import Base from '../layouts/Base.astro';
+import { u } from '../lib/url';
+---
+<Base title="找不到頁面">
+  <div class="wrap page">
+    <p class="gua" aria-hidden="true">䷿</p>
+    <h1>這一頁找不到了</h1>
+    <p>網址可能打錯，或頁面已經移動。</p>
+    <p><a class="btn btn-primary" href={u('/')}>回到首頁</a></p>
+  </div>
+</Base>
+
+<style>
+  .page { padding-block: clamp(4rem, 12vw, 8rem); display: grid; gap: 1rem; justify-items: start; }
+  .gua { font-size: 4rem; line-height: 1; color: var(--bronze); }
+  h1 { font-size: var(--step-3); }
+  p { color: var(--ink-soft); }
+</style>

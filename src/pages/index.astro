@@ -1,0 +1,196 @@
+---
+import Base from '../layouts/Base.astro';
+import Compass from '../components/Compass.astro';
+import ContactList from '../components/ContactList.astro';
+import Icon from '../components/Icon.astro';
+import site from '../data/site.json';
+import services from '../data/services.json';
+import faq from '../data/faq.json';
+import { primary } from '../lib/contacts';
+import { u } from '../lib/url';
+
+const lines = site.tagline.split('，');
+
+const steps = [
+  { title: '預約時段', text: `${site.booking.note}告訴我們想諮詢的項目與方便的時間。` },
+  { title: '提供資料', text: '依服務項目提供出生資料、問題或平面圖，讓老師事先排盤準備。' },
+  { title: '進行諮詢', text: '線上視訊、面談或現場勘察。過程中有任何疑問都可以直接問。' },
+  { title: '重點整理', text: '諮詢結束後提供文字重點，方便日後回頭對照。' },
+];
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+};
+---
+<Base jsonld={[faqSchema]}>
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div class="hero-text">
+        <h1 class="verse" aria-label={`${site.name}：${site.tagline}`}>
+          {lines.map((l) => <span aria-hidden="true">{l}</span>)}
+        </h1>
+        <div class="intro">
+          <p class="lead">八字論命、文王卦、易經解卦、陽宅風水。用你聽得懂的話，把命盤和卦象說清楚。</p>
+          <p class="mode">{site.serviceMode}</p>
+          <div class="actions">
+            {primary && (
+              <a class="btn btn-primary" href={primary.href} {...(primary.external ? { target: '_blank', rel: 'noopener' } : {})}>
+                <Icon name={primary.key} /> 用 {primary.label} 預約
+              </a>
+            )}
+            <a class="btn btn-ghost" href="#services">看服務項目</a>
+          </div>
+        </div>
+      </div>
+      <div class="hero-art"><Compass /></div>
+    </div>
+  </section>
+
+  <section id="services" class="section services">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>服務項目</h2>
+        <p>知命、問事、安居，各有適合的方法。不確定該選哪一項，直接描述你的狀況，我們會幫你判斷。</p>
+      </div>
+      <ul class="svc-list">
+        {services.map((s) => (
+          <li class="svc">
+            <span class="glyph" aria-hidden="true">{s.glyph}</span>
+            <div class="svc-body">
+              <h3><a href={u(`/services/${s.slug}/`)}>{s.name}</a></h3>
+              <p>{s.short}</p>
+              <dl class="facts">
+                <div><dt>形式</dt><dd>{s.format}</dd></div>
+                <div><dt>時間</dt><dd>{s.duration}</dd></div>
+                <div><dt>費用</dt><dd>{s.price}</dd></div>
+              </dl>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section id="process" class="section process">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>預約流程</h2>
+        <p>全程採預約制，從聯絡到諮詢大約三到七天。</p>
+      </div>
+      <ol class="steps">
+        {steps.map((s) => (
+          <li><h3>{s.title}</h3><p>{s.text}</p></li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section id="faq" class="section faq">
+    <div class="wrap faq-grid">
+      <div class="section-head">
+        <h2>常見問題</h2>
+        <p>沒找到答案的問題，歡迎直接傳訊息。</p>
+      </div>
+      <div class="qa">
+        {faq.map((f) => (
+          <details>
+            <summary>{f.q}</summary>
+            <p>{f.a}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section id="contact" class="section contact">
+    <div class="wrap contact-grid">
+      <div class="section-head">
+        <h2>預約與聯絡</h2>
+        <p>{site.booking.note}</p>
+        <p class="meta"><Icon name="clock" /> {site.hours}</p>
+      </div>
+      <ContactList variant="large" />
+    </div>
+  </section>
+</Base>
+
+<style>
+  /* Hero */
+  .hero { padding-block: clamp(2.5rem, 6vw, 5rem) clamp(3rem, 7vw, 6rem); overflow: hidden; }
+  .hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(2rem, 5vw, 4rem); align-items: center; }
+  .hero-text { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: clamp(1.5rem, 4vw, 3rem); align-items: end; }
+  .verse {
+    writing-mode: vertical-rl;
+    font-size: clamp(2.3rem, 1.5rem + 3vw, 3.6rem); line-height: 1.5; letter-spacing: 0.16em; font-weight: 700;
+  }
+  .verse span { display: block; }
+  .verse span:nth-child(2) { padding-top: 1.2em; }
+  .verse span:nth-child(3) { padding-top: 2.4em; color: var(--indigo); }
+  .intro { display: grid; gap: 1rem; max-width: 22rem; }
+  .lead { font-size: var(--step-1); line-height: 1.75; }
+  .mode { color: var(--ink-soft); font-size: var(--step--1); letter-spacing: 0.1em; }
+  .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 0.5rem; }
+  .hero-art { max-width: 32rem; justify-self: end; width: 100%; }
+
+  @media (max-width: 59.99rem) {
+    .hero-grid { grid-template-columns: 1fr; }
+    .hero-art { justify-self: center; max-width: 26rem; order: -1; margin-bottom: -0.5rem; }
+  }
+  @media (max-width: 29.99rem) {
+    .hero { padding-top: 1.5rem; }
+    .hero-text { gap: 1.25rem; align-items: start; }
+    .verse { font-size: 1.85rem; letter-spacing: 0.1em; }
+    .lead { font-size: var(--step-0); }
+    .hero-art { max-width: 15.5rem; }
+  }
+
+  /* 服務 */
+  .svc-list { list-style: none; border-top: 1px solid var(--rule); }
+  .svc {
+    display: grid; grid-template-columns: clamp(4rem, 10vw, 7rem) minmax(0, 1fr);
+    gap: clamp(1rem, 3vw, 2.5rem); padding-block: clamp(1.75rem, 4vw, 2.5rem);
+    border-bottom: 1px solid var(--rule);
+  }
+  .glyph {
+    font: 700 clamp(3rem, 8vw, 5.5rem)/1 var(--serif); color: var(--bronze);
+    display: grid; place-items: center; aspect-ratio: 1;
+    border: 1px solid var(--bronze-line); border-radius: 50%;
+  }
+  .svc-body { display: grid; gap: 0.6rem; max-width: 40rem; align-content: start; }
+  .svc h3 { font-size: var(--step-2); }
+  .svc h3 a { color: var(--ink); text-decoration: none; }
+  .svc h3 a:hover { color: var(--indigo); text-decoration: underline; text-decoration-thickness: 1px; }
+  .facts { display: flex; flex-wrap: wrap; gap: 0.4rem 1.75rem; margin: 0.4rem 0 0; font-size: var(--step--1); }
+  .facts div { display: flex; gap: 0.5rem; }
+  .facts dt { color: var(--ink-soft); }
+  .facts dd { margin: 0; }
+
+  /* 流程：真正的先後順序，所以用編號 */
+  .process { background: var(--paper-2); }
+  .steps { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2rem; counter-reset: step; }
+  .steps li { counter-increment: step; display: grid; gap: 0.6rem; align-content: start; padding-top: 1.25rem; border-top: 2px solid var(--ink); }
+  .steps li::before { content: counter(step, cjk-ideographic); font: 600 var(--step--1)/1 var(--serif); color: var(--bronze); letter-spacing: 0.1em; }
+  .steps p { color: var(--ink-soft); }
+  @media (max-width: 59.99rem) { .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 29.99rem) { .steps { grid-template-columns: 1fr; } }
+
+  /* FAQ */
+  .faq-grid, .contact-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: clamp(1rem, 5vw, 4rem); align-items: start; }
+  @media (max-width: 59.99rem) { .faq-grid, .contact-grid { grid-template-columns: 1fr; } }
+  .qa { border-top: 1px solid var(--rule); }
+  details { border-bottom: 1px solid var(--rule); }
+  summary {
+    display: flex; justify-content: space-between; gap: 1rem; align-items: center;
+    padding: 1.1rem 0; cursor: pointer; list-style: none;
+    font: 600 var(--step-0)/1.6 var(--serif); letter-spacing: 0.04em;
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: '＋'; color: var(--bronze); flex: none; transition: transform 0.2s; }
+  details[open] summary::after { transform: rotate(45deg); }
+  details p { padding-bottom: 1.25rem; color: var(--ink-soft); max-width: 36em; }
+
+  .meta { display: flex; gap: 0.6rem; align-items: center; }
+  .meta :global(svg) { width: 1.1rem; height: 1.1rem; flex: none; }
+</style>

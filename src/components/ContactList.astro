@@ -1,0 +1,41 @@
+---
+import Icon from './Icon.astro';
+import { contacts } from '../lib/contacts';
+interface Props { variant?: 'large' | 'compact'; }
+const { variant = 'compact' } = Astro.props;
+---
+<ul class:list={['contacts', variant]}>
+  {contacts.map((c) => (
+    <li>
+      <a href={c.href} {...(c.external ? { target: '_blank', rel: 'noopener' } : {})}>
+        <span class="ic"><Icon name={c.key} /></span>
+        <span class="txt">
+          <span class="lbl">{c.label}</span>
+          <span class="val">{c.value}</span>
+        </span>
+        {c.external && <span class="visually-hidden">（另開新視窗）</span>}
+      </a>
+    </li>
+  ))}
+</ul>
+
+<style>
+  .contacts { list-style: none; display: grid; gap: 0.25rem; }
+  .contacts a {
+    display: flex; align-items: center; gap: 0.9rem;
+    padding: 0.6rem 0; color: var(--ink); text-decoration: none;
+  }
+  .ic { display: grid; place-items: center; flex: none; width: 2.5rem; height: 2.5rem; border-radius: 50%; border: 1px solid var(--rule); color: var(--indigo); }
+  .ic :global(svg) { width: 1.2rem; height: 1.2rem; }
+  .txt { display: grid; line-height: 1.4; min-width: 0; }
+  .lbl { font-size: var(--step--1); color: var(--ink-soft); letter-spacing: 0.1em; }
+  .val { overflow-wrap: anywhere; }
+  .contacts a:hover .val { text-decoration: underline; text-underline-offset: 0.25em; }
+  .contacts a:hover .ic { border-color: var(--indigo); }
+
+  .large { gap: 0; }
+  .large li + li { border-top: 1px solid var(--rule); }
+  .large a { padding: 1.1rem 0; }
+  .large .ic { width: 3rem; height: 3rem; }
+  .large .val { font-size: var(--step-1); font-weight: 500; letter-spacing: 0.03em; }
+</style>

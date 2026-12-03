@@ -1,0 +1,125 @@
+---
+// 羅盤：南方在上（傳統圖式），外圈二十四山、中圈後天八卦、內圈八方位、中心天池指南針。
+const C = 200;
+
+// 二十四山，從正北（子）順時針，每山 15°
+const mountains = '壬子癸丑艮寅甲卯乙辰巽巳丙午丁未坤申庚酉辛戌乾亥'.split('');
+const branches = '子丑寅卯辰巳午未申酉戌亥';
+const corners = '乾坤艮巽';
+const mountainItems = mountains.map((ch, i) => ({
+  ch,
+  angle: -15 + i * 15 + 180,
+  kind: corners.includes(ch) ? 'corner' : branches.includes(ch) ? 'branch' : 'stem',
+}));
+
+// 後天八卦方位；爻由下而上（1 陽、0 陰），初爻在內圈
+const trigrams = [
+  { name: '坎', deg: 0, lines: [0, 1, 0] },
+  { name: '艮', deg: 45, lines: [0, 0, 1] },
+  { name: '震', deg: 90, lines: [1, 0, 0] },
+  { name: '巽', deg: 135, lines: [0, 1, 1] },
+  { name: '離', deg: 180, lines: [1, 0, 1] },
+  { name: '坤', deg: 225, lines: [0, 0, 0] },
+  { name: '兌', deg: 270, lines: [1, 1, 0] },
+  { name: '乾', deg: 315, lines: [1, 1, 1] },
+];
+const barRadii = [151, 158, 165];
+
+const directions = ['北', '東北', '東', '東南', '南', '西南', '西', '西北'];
+const ticks = Array.from({ length: 72 }, (_, i) => i * 5);
+const dividers = Array.from({ length: 24 }, (_, i) => 7.5 + i * 15);
+---
+<svg class="compass" viewBox="0 0 400 400" role="img" aria-labelledby="compass-title">
+  <title id="compass-title">羅盤：二十四山、後天八卦與八方位</title>
+
+  <circle cx={C} cy={C} r="197" class="rim" />
+  <circle cx={C} cy={C} r="176" class="ring" />
+  <circle cx={C} cy={C} r="140" class="ring" />
+  <circle cx={C} cy={C} r="124" class="ring faint" />
+
+  <g class="spin spin-outer">
+    {dividers.map((d) => (
+      <line x1={C} y1={C - 176} x2={C} y2={C - 197} class="ring" transform={`rotate(${d + 180} ${C} ${C})`} />
+    ))}
+    {mountainItems.map((m) => (
+      <text x={C} y={C - 181} class={`mtn ${m.kind}`} transform={`rotate(${m.angle} ${C} ${C})`}>{m.ch}</text>
+    ))}
+  </g>
+
+  <g class="spin spin-mid">
+    {trigrams.map((t) => (
+      <g transform={`rotate(${t.deg + 180} ${C} ${C})`}>
+        {t.lines.map((yang, i) =>
+          yang ? (
+            <rect x={C - 12} y={C - barRadii[i] - 1.75} width="24" height="3.5" class="bar" />
+          ) : (
+            <>
+              <rect x={C - 12} y={C - barRadii[i] - 1.75} width="10" height="3.5" class="bar" />
+              <rect x={C + 2} y={C - barRadii[i] - 1.75} width="10" height="3.5" class="bar" />
+            </>
+          )
+        )}
+        <text x={C} y={C - 128} class="tri-name">{t.name}</text>
+      </g>
+    ))}
+  </g>
+
+  <g class="ticks">
+    {ticks.map((d) => (
+      <line x1={C} y1={C - 140} x2={C} y2={C - (d % 45 === 0 ? 131 : 135)} transform={`rotate(${d} ${C} ${C})`} />
+    ))}
+  </g>
+
+  <g>
+    {directions.map((name, i) => (
+      <text x={C} y={C - 92} class="dir" transform={`rotate(${i * 45 + 180} ${C} ${C})`}>{name}</text>
+    ))}
+  </g>
+
+  <circle cx={C} cy={C} r="62" class="pool" />
+  <line x1={C} y1={C - 52} x2={C} y2={C + 52} class="hair" />
+  <line x1={C - 52} y1={C} x2={C + 52} y2={C} class="hair" />
+  <g class="needle">
+    <path d={`M${C} ${C - 48} L${C + 5} ${C} L${C - 5} ${C} Z`} class="needle-s" />
+    <path d={`M${C} ${C + 48} L${C + 5} ${C} L${C - 5} ${C} Z`} class="needle-n" />
+    <circle cx={C} cy={C} r="4.5" class="pivot" />
+  </g>
+</svg>
+
+<style>
+  .compass { width: 100%; height: auto; overflow: visible; }
+  .rim { fill: var(--paper-2); stroke: var(--bronze-line); stroke-width: 1.5; }
+  .ring { fill: none; stroke: var(--bronze-line); stroke-width: 0.8; }
+  .faint { opacity: 0.5; }
+  .mtn { font-family: var(--serif); font-size: 13px; text-anchor: middle; dominant-baseline: middle; fill: var(--ink-soft); }
+  .mtn.branch { fill: var(--ink); font-weight: 600; }
+  .mtn.corner { fill: var(--bronze); font-weight: 700; }
+  .bar { fill: var(--ink); }
+  .tri-name { font-family: var(--serif); font-size: 11px; text-anchor: middle; dominant-baseline: middle; fill: var(--bronze); }
+  .ticks line { stroke: var(--bronze-line); stroke-width: 0.8; }
+  .dir { font-family: var(--sans); font-size: 10.5px; letter-spacing: 0.1em; text-anchor: middle; dominant-baseline: middle; fill: var(--ink-soft); }
+  .pool { fill: var(--paper); stroke: var(--bronze-line); stroke-width: 1; }
+  .hair { stroke: var(--seal); stroke-width: 0.6; opacity: 0.55; }
+  .needle-s { fill: var(--seal); }
+  .needle-n { fill: var(--ink); }
+  .pivot { fill: var(--paper); stroke: var(--ink); stroke-width: 1.5; }
+
+  .spin, .needle { transform-box: view-box; transform-origin: 50% 50%; }
+
+  /* 載入時唯一的動態：外兩圈轉回定位，指針擺盪後停在正南 */
+  @media (prefers-reduced-motion: no-preference) {
+    .spin-outer { animation: align-outer 2.6s cubic-bezier(.2,.7,.2,1) both; }
+    .spin-mid { animation: align-mid 2.6s cubic-bezier(.2,.7,.2,1) both; }
+    .needle { animation: settle 3s cubic-bezier(.3,.6,.3,1) 0.2s both; }
+  }
+  @keyframes align-outer { from { transform: rotate(-52deg); } to { transform: rotate(0); } }
+  @keyframes align-mid { from { transform: rotate(38deg); } to { transform: rotate(0); } }
+  @keyframes settle {
+    0% { transform: rotate(70deg); }
+    30% { transform: rotate(-34deg); }
+    52% { transform: rotate(15deg); }
+    70% { transform: rotate(-6deg); }
+    85% { transform: rotate(2deg); }
+    100% { transform: rotate(0); }
+  }
+</style>

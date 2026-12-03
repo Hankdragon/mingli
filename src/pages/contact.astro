@@ -1,0 +1,59 @@
+---
+import Base from '../layouts/Base.astro';
+import ContactList from '../components/ContactList.astro';
+import Icon from '../components/Icon.astro';
+import site from '../data/site.json';
+import services from '../data/services.json';
+
+const checklist = [
+  '想諮詢的項目（' + services.map((s) => s.name).join('、') + '）',
+  '方便的日期與時段',
+  '線上、面談或現場勘察',
+  '稱呼方式（可用暱稱）',
+];
+---
+<Base title="預約與聯絡" description={`${site.name}的聯絡方式與預約說明。${site.booking.note}`}>
+  <div class="wrap page">
+    <header class="head">
+      <h1>預約與聯絡</h1>
+      <p>{site.booking.note}</p>
+    </header>
+
+    <div class="grid">
+      <section aria-labelledby="ways">
+        <h2 id="ways" class="visually-hidden">聯絡方式</h2>
+        <ContactList variant="large" />
+      </section>
+
+      <div class="side">
+        <section class="box">
+          <h2>預約時請告訴我們</h2>
+          <ul>{checklist.map((x) => <li>{x}</li>)}</ul>
+        </section>
+        <section class="box">
+          <h2>服務時間與地點</h2>
+          <p class="meta"><Icon name="clock" /> {site.hours}</p>
+          <p class="meta"><Icon name="pin" /> {site.serviceMode}</p>
+        </section>
+      </div>
+    </div>
+  </div>
+</Base>
+
+<style>
+  .page { padding-block: clamp(2.5rem, 6vw, 4.5rem) clamp(4rem, 9vw, 6rem); }
+  .head { max-width: 36rem; display: grid; gap: 0.9rem; margin-bottom: clamp(2rem, 5vw, 3.5rem); }
+  h1 { font-size: var(--step-4); letter-spacing: 0.1em; }
+  .head p { color: var(--ink-soft); font-size: var(--step-1); }
+  .grid { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: clamp(2rem, 6vw, 5rem); align-items: start; }
+  @media (max-width: 59.99rem) { .grid { grid-template-columns: 1fr; } }
+  .side { display: grid; gap: 1.25rem; }
+  .box { background: var(--paper-2); padding: 1.5rem 1.75rem; border-radius: 4px; }
+  .box h2 { font-size: var(--step-1); margin-bottom: 0.75rem; }
+  .box ul { list-style: none; display: grid; gap: 0.5rem; }
+  .box li { padding-left: 1.4em; position: relative; }
+  .box li::before { content: ''; position: absolute; left: 0.2em; top: 0.8em; width: 0.5em; height: 0.5em; border: 1px solid var(--bronze); transform: rotate(45deg); }
+  .meta { display: flex; gap: 0.6rem; align-items: flex-start; color: var(--ink-soft); }
+  .meta + .meta { margin-top: 0.5rem; }
+  .meta :global(svg) { width: 1.1rem; height: 1.1rem; flex: none; margin-top: 0.35rem; }
+</style>
