@@ -13,6 +13,8 @@ interface Props { title?: string; description?: string; jsonld?: Record<string, 
 const { title, description = site.description, jsonld = [] } = Astro.props;
 const fullTitle = title ? `${title}｜${site.name}` : `${site.name}｜${site.tagline}`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
+const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
+const hansUrl = new URL(`${basePath}/zh-hans${Astro.url.pathname.slice(basePath.length)}`, Astro.site);
 // 分享圖網址帶上檔案雜湊：換圖後網址就會變，LINE／Facebook 才會重新抓
 const ogVersion = createHash('md5').update(readFileSync('public/og.png')).digest('hex').slice(0, 8);
 const ogImage = new URL(u(`/og.png?v=${ogVersion}`), Astro.site);
@@ -50,6 +52,9 @@ const schemas = [business, ...jsonld];
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
+    <link rel="alternate" hreflang="zh-Hant" href={canonical} />
+    <link rel="alternate" hreflang="zh-Hans" href={hansUrl} />
+    <link rel="alternate" hreflang="x-default" href={canonical} />
     <link rel="icon" href={u('/favicon.svg')} type="image/svg+xml" />
     <link rel="sitemap" href={u('/sitemap-index.xml')} />
     <meta name="theme-color" content="#eceee8" media="(prefers-color-scheme: light)" />

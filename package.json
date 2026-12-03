@@ -5,11 +5,14 @@
   "private": true,
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
+    "build": "astro build && node scripts/zh-hans.mjs",
     "preview": "astro preview"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.7",
     "astro": "^7.4.14"
+  },
+  "devDependencies": {
+    "opencc-js": "^1.4.2"
   }
 }
