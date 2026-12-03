@@ -1,0 +1,92 @@
+---
+import site from '../data/site.json';
+import Icon from './Icon.astro';
+import { u } from '../lib/url';
+
+const nav = [
+  { href: u('/#services'), label: '服務項目' },
+  { href: u('/#process'), label: '預約流程' },
+  { href: u('/#faq'), label: '常見問題' },
+  { href: u('/contact/'), label: '聯絡' },
+];
+---
+<header class="site-header">
+  <div class="wrap bar">
+    <a class="brand" href={u('/')} aria-label={`${site.name} 首頁`}>
+      <span class="seal" aria-hidden="true">{site.seal.split('').map((c) => <span>{c}</span>)}</span>
+      <span class="brand-name">{site.name}</span>
+    </a>
+
+    <nav aria-label="主選單">
+      <ul>
+        {nav.map((item) => <li><a href={item.href}>{item.label}</a></li>)}
+      </ul>
+    </nav>
+
+    <button class="theme" type="button" data-theme-toggle aria-label="切換外觀：跟隨系統">
+      <span class="i i-auto"><Icon name="auto" /></span>
+      <span class="i i-light"><Icon name="sun" /></span>
+      <span class="i i-dark"><Icon name="moon" /></span>
+    </button>
+  </div>
+</header>
+
+<script>
+  const order = ['auto', 'light', 'dark'] as const;
+  const labels = { auto: '跟隨系統', light: '淺色', dark: '深色' };
+  const btn = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
+  const root = document.documentElement;
+  const current = () => (root.dataset.theme as (typeof order)[number]) || 'auto';
+  const apply = (mode: (typeof order)[number]) => {
+    if (mode === 'auto') delete root.dataset.theme; else root.dataset.theme = mode;
+    root.dataset.mode = mode;
+    btn?.setAttribute('aria-label', `切換外觀：${labels[mode]}`);
+    try { localStorage.setItem('theme', mode); } catch {}
+  };
+  apply(current());
+  btn?.addEventListener('click', () => apply(order[(order.indexOf(current()) + 1) % order.length]));
+</script>
+
+<style>
+  .site-header {
+    position: sticky; top: 0; z-index: 20;
+    background: color-mix(in srgb, var(--paper) 88%, transparent);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--rule);
+  }
+  .bar { display: flex; align-items: center; gap: 1.5rem; min-height: 4.25rem; }
+  .brand { display: flex; align-items: center; gap: 0.75rem; text-decoration: none; color: var(--ink); }
+  .seal {
+    display: flex; align-items: center; justify-content: center;
+    width: 2.4rem; height: 2.4rem;
+    background: var(--seal); color: var(--seal-ink); border-radius: 3px;
+    box-shadow: inset 0 0 0 2px var(--seal), inset 0 0 0 3px var(--seal-ink);
+    font: 700 0.85rem/1.05 var(--serif); letter-spacing: 0;
+    writing-mode: vertical-rl;
+  }
+  .brand-name { font: 600 var(--step-1)/1 var(--serif); letter-spacing: 0.18em; }
+
+  nav { margin-left: auto; }
+  nav ul { list-style: none; display: flex; gap: 0.25rem; }
+  nav a {
+    display: block; padding: 0.5rem 0.8rem; color: var(--ink); text-decoration: none;
+    font-size: var(--step--1); letter-spacing: 0.12em; border-radius: 999px;
+  }
+  nav a:hover { background: var(--paper-2); }
+
+  .theme {
+    display: grid; place-items: center; width: 2.75rem; height: 2.75rem;
+    background: none; border: 1px solid var(--rule); border-radius: 50%; color: var(--ink); cursor: pointer;
+  }
+  .theme:hover { border-color: var(--ink); }
+  .theme .i { display: none; width: 1.2rem; height: 1.2rem; }
+  :global(html:not([data-mode])) .theme .i-auto,
+  :global(html[data-mode="auto"]) .theme .i-auto,
+  :global(html[data-mode="light"]) .theme .i-light,
+  :global(html[data-mode="dark"]) .theme .i-dark { display: block; }
+
+  @media (max-width: 47.99rem) {
+    nav { display: none; }
+    .theme { margin-left: auto; }
+  }
+</style>

@@ -1,0 +1,80 @@
+---
+import '../styles/global.css';
+import site from '../data/site.json';
+import services from '../data/services.json';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { contacts } from '../lib/contacts';
+import { u } from '../lib/url';
+
+interface Props { title?: string; description?: string; jsonld?: Record<string, unknown>[]; }
+const { title, description = site.description, jsonld = [] } = Astro.props;
+const fullTitle = title ? `${title}｜${site.name}` : `${site.name}｜${site.tagline}`;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const ogImage = new URL(u('/og.png'), Astro.site);
+const home = new URL(u('/'), Astro.site).href;
+
+const sameAs = contacts.filter((c) => c.external).map((c) => c.href);
+const business = {
+  '@context': 'https://schema.org',
+  '@type': 'ProfessionalService',
+  '@id': `${home}#business`,
+  name: site.name,
+  description: site.description,
+  url: home,
+  image: ogImage.href,
+  areaServed: site.area,
+  ...(site.contacts.phone && { telephone: site.contacts.phone }),
+  ...(site.contacts.email && { email: site.contacts.email }),
+  ...(sameAs.length && { sameAs }),
+  hasOfferCatalog: {
+    '@type': 'OfferCatalog',
+    name: '服務項目',
+    itemListElement: services.map((s) => ({
+      '@type': 'Offer',
+      itemOffered: { '@type': 'Service', name: s.name, description: s.short, url: new URL(u(`/services/${s.slug}/`), Astro.site).href },
+    })),
+  },
+};
+const schemas = [business, ...jsonld];
+---
+<!doctype html>
+<html lang="zh-Hant-TW">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href={u('/favicon.svg')} type="image/svg+xml" />
+    <link rel="sitemap" href={u('/sitemap-index.xml')} />
+    <meta name="theme-color" content="#eceee8" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#131a24" media="(prefers-color-scheme: dark)" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="zh_TW" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <script is:inline>
+      try {
+        var t = localStorage.getItem('theme');
+        if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+        document.documentElement.dataset.mode = t || 'auto';
+      } catch (e) {}
+    </script>
+    {schemas.map((s) => <script type="application/ld+json" set:html={JSON.stringify(s)} />)}
+  </head>
+  <body>
+    <a class="skip" href="#main">跳到主要內容</a>
+    <Header />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <Footer />
+  </body>
+</html>
