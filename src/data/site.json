@@ -1,9 +1,8 @@
 {
-  "name": "觀象堂",
-  "seal": "觀象",
+  "name": "命理諮詢",
+  "seal": "命理",
   "tagline": "以八字知命，以卦象問事，以風水安居",
   "description": "八字論命、文王卦占卜、易經解卦、陽宅風水勘察。線上或面談，LINE 預約。",
-  "owner": "觀象堂老師",
   "area": "台灣",
   "serviceMode": "線上諮詢｜台北面談｜全台風水勘察",
   "hours": "週二至週日 10:00–21:00（採預約制）",
@@ -12,7 +11,10 @@
     "note": "請先用 LINE 預約時段，回覆時間約一個工作天。"
   },
   "contacts": {
-    "line": { "id": "@your-line-id", "url": "https://line.me/R/ti/p/@your-line-id" },
+    "line": {
+      "id": "@your-line-id",
+      "url": "https://line.me/R/ti/p/@your-line-id"
+    },
     "phone": "0938-407-971",
     "email": "hello@example.com",
     "instagram": "https://www.instagram.com/your-account",
