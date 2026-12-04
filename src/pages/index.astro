@@ -161,6 +161,13 @@ const faqSchema = {
   .facts div { display: flex; gap: 0.5rem; }
   .facts dt { color: var(--ink-soft); }
   .facts dd { margin: 0; }
+
+  /* 電腦：兩欄排列，不留半邊空白 */
+  @media (min-width: 60rem) {
+    .svc-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(2rem, 4vw, 4rem); border-top: 0; }
+    .svc { grid-template-columns: 5rem minmax(0, 1fr); border-bottom: 0; border-top: 1px solid var(--rule); }
+    .glyph { font-size: 3.25rem; }
+  }
   .more { justify-self: start; font-size: var(--step--1); letter-spacing: 0.08em; margin-top: 0.2rem; }
 
   /* 手機：字放在標題左邊，說明文字用滿整行寬度 */
