@@ -48,20 +48,26 @@ for (const [file, html] of pages) {
     if (!/rel="[^"]*noopener/.test(tag)) fail(file, `target=_blank 缺少 rel="noopener"：${tag.slice(0, 80)}`);
   }
   // 外部資源（圖片、程式、樣式）不應該從別的網站載入
-  for (const [, url] of html.matchAll(/<(?:img|script|link|iframe)\b[^>]*\s(?:src|href)="(https?:\/\/[^"]+)"/g)) {
-    if (!/rel="(canonical|alternate)"/.test(url)) {
-      const host = new URL(url).host;
-      if (host !== 'hankdragon.github.io') fail(file, `載入外部資源：${url}`);
-    }
+  const ownHost = new URL(process.env.SITE_URL || 'https://hankdragon.github.io').host;
+  for (const [tag, url] of html.matchAll(/<(?:img|script|link|iframe)\b[^>]*\s(?:src|href)="(https?:\/\/[^"]+)"[^>]*>/g)) {
+    if (/rel="(canonical|alternate)"/.test(tag)) continue;
+    if (new URL(url).host !== ownHost) fail(file, `載入外部資源：${url}`);
   }
 
-  // 站內連結都要存在
-  for (const [, attr, raw] of html.matchAll(/\s(href|src)="([^"]+)"/g)) {
-    let url = raw;
-    if (/^(https?:|mailto:|tel:|data:)/.test(url)) {
-      if (!url.startsWith('https://hankdragon.github.io' + base + '/')) continue;
-      url = url.replace('https://hankdragon.github.io', '');
+  // 站內連結都要存在。站內連結一律寫成相對路徑；完整網址（https://…）視為外部連結，
+  // 只有 canonical 是我們自己產生的完整網址，另外檢查。
+  const canon = html.match(/<link rel="canonical" href="([^"]+)"/)?.[1];
+  if (canon) {
+    const own = (process.env.SITE_URL || 'https://hankdragon.github.io').replace(/\/$/, '') + base + '/';
+    if (!canon.startsWith(own)) fail(file, `canonical 不是本站網址：${canon}`);
+    else {
+      const rel = canon.slice(own.length);
+      if (!(await exists(join(DIST, rel.endsWith('/') || rel === '' ? join(rel, 'index.html') : rel)))) fail(file, `canonical 指向不存在的頁面：${canon}`);
     }
+  }
+  for (const [, attr, raw] of html.matchAll(/\s(href|src)="([^"]+)"/g)) {
+    const url = raw;
+    if (/^(https?:|mailto:|tel:|data:)/.test(url) || /rel="canonical"/.test(url)) continue;
     const [pathAndQuery, hash] = url.split('#');
     const path = pathAndQuery.split('?')[0];
     let target, targetHtml;
