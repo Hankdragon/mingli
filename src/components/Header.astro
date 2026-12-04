@@ -1,6 +1,7 @@
 ---
 import site from '../data/site.json';
 import Icon from './Icon.astro';
+import Logo from './Logo.astro';
 import { u } from '../lib/url';
 
 const modes = [
@@ -19,7 +20,7 @@ const nav = [
 <header class="site-header">
   <div class="wrap bar">
     <a class="brand" href={u('/')} aria-label={`${site.name} 首頁`}>
-      <span class="seal" aria-hidden="true">{site.seal}</span>
+      <Logo class="brand-logo" />
       <span class="brand-name">{site.name}</span>
     </a>
 
@@ -72,6 +73,7 @@ const nav = [
   }
   .bar { display: flex; align-items: center; gap: 1.5rem; min-height: 4.25rem; }
   .brand { display: flex; align-items: center; gap: 0.75rem; text-decoration: none; color: var(--ink); }
+  .brand :global(.brand-logo) { width: 2.5rem; }
   .brand-name { font: 600 var(--step-1)/1 var(--serif); letter-spacing: 0.18em; white-space: nowrap; }
 
   nav { margin-left: auto; }

@@ -2,6 +2,7 @@
 import site from '../data/site.json';
 import services from '../data/services.json';
 import Icon from './Icon.astro';
+import Logo from './Logo.astro';
 import { primary, contacts } from '../lib/contacts';
 import { u } from '../lib/url';
 interface Props {
@@ -26,7 +27,7 @@ const ext = (external: boolean) => (external ? { target: '_blank', rel: 'noopene
   <div class:list={['wrap', 'grid', { 'no-contacts': !showContacts }]}>
     <div class="about">
       <a class="brand" href={u('/')}>
-        <span class="seal" aria-hidden="true">{site.seal}</span>
+        <Logo variant="full" class="foot-logo" />
         <span class="name">{site.name}</span>
       </a>
       <p class="tag">{site.subtitle}｜{site.teacher}</p>
@@ -110,7 +111,8 @@ const ext = (external: boolean) => (external ? { target: '_blank', rel: 'noopene
   .grid.no-contacts { grid-template-columns: minmax(0, 1.5fr) repeat(2, minmax(0, 0.8fr)); }
 
   .brand { display: inline-flex; align-items: center; gap: 0.7rem; color: var(--ink); text-decoration: none; }
-  .brand .seal { --seal-size: 2.2rem; }
+  .brand { gap: 1rem; }
+  .brand :global(.foot-logo) { width: 5.75rem; }
   .name { font: 600 var(--step-1)/1.2 var(--serif); letter-spacing: 0.18em; }
   .tag { color: var(--ink-soft); margin: 0.75rem 0 1rem; font-size: var(--step--1); letter-spacing: 0.08em; }
   .meta { list-style: none; display: grid; gap: 0.35rem; color: var(--ink-soft); font-size: var(--step--1); line-height: 1.6; }
