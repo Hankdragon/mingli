@@ -9,8 +9,8 @@ import Footer from '../components/Footer.astro';
 import { contacts } from '../lib/contacts';
 import { u } from '../lib/url';
 
-interface Props { title?: string; description?: string; jsonld?: Record<string, unknown>[]; }
-const { title, description = site.description, jsonld = [] } = Astro.props;
+interface Props { title?: string; description?: string; jsonld?: Record<string, unknown>[]; footerContacts?: boolean; }
+const { title, description = site.description, jsonld = [], footerContacts = true } = Astro.props;
 const fullTitle = title ? `${title}｜${site.name}` : `${site.name}｜${site.tagline}`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 
@@ -83,6 +83,6 @@ const schemas = [business, ...jsonld];
     <main id="main" tabindex="-1">
       <slot />
     </main>
-    <Footer />
+    <Footer showContacts={footerContacts} />
   </body>
 </html>

@@ -128,7 +128,3 @@ a:hover { text-decoration-thickness: 2px; }
 .prose { max-width: 36em; }
 .prose > * + * { margin-top: 1em; }
 
-/* 行動版底部預約列 */
-@media (max-width: 47.99rem) {
-  body { padding-bottom: 5.25rem; }
-}

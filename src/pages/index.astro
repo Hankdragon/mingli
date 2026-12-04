@@ -17,13 +17,17 @@ const steps = [
   { title: '重點整理', text: '諮詢結束後提供文字重點，方便日後回頭對照。' },
 ];
 
+// 沒有定價（請洽詢）時不在每一列重複顯示，改在標題下說明一次
+const hasPrice = (s: { price: string }) => s.price && s.price !== '請洽詢';
+const anyUnpriced = services.some((s) => !hasPrice(s));
+
 const faqSchema = {
   '@context': 'https://schema.org',
   '@type': 'FAQPage',
   mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
 };
 ---
-<Base jsonld={[faqSchema]}>
+<Base jsonld={[faqSchema]} footerContacts={false}>
   <section class="hero">
     <div class="wrap hero-grid">
       <div class="hero-text">
@@ -31,7 +35,7 @@ const faqSchema = {
           <h1 class="title">{site.name}</h1>
           <p class="lead">八字論命、文王卦、易經解卦、陽宅風水。用你聽得懂的話，把命盤和卦象說清楚。</p>
           <p class="mode">{site.serviceMode}</p>
-          <div class="actions">
+          <div class="actions" data-hero-cta>
             {primary && (
               <a class="btn btn-primary" href={primary.href} {...(primary.external ? { target: '_blank', rel: 'noopener' } : {})}>
                 <Icon name={primary.key} /> 用 {primary.label} 預約
@@ -49,7 +53,7 @@ const faqSchema = {
     <div class="wrap">
       <div class="section-head">
         <h2>服務項目</h2>
-        <p>知命、問事、安居，各有適合的方法。不確定該選哪一項，直接描述你的狀況，我們會幫你判斷。</p>
+        <p>知命、問事、安居，各有適合的方法。不確定該選哪一項，直接描述你的狀況，我們會幫你判斷。{anyUnpriced && '費用依項目與時間而定，歡迎詢價。'}</p>
       </div>
       <ul class="svc-list">
         {services.map((s) => (
@@ -61,8 +65,9 @@ const faqSchema = {
               <dl class="facts">
                 <div><dt>形式</dt><dd>{s.format}</dd></div>
                 <div><dt>時間</dt><dd>{s.duration}</dd></div>
-                <div><dt>費用</dt><dd>{s.price}</dd></div>
+                {hasPrice(s) && <div><dt>費用</dt><dd>{s.price}</dd></div>}
               </dl>
+              <a class="more" href={u(`/services/${s.slug}/`)} aria-label={`了解${s.name}的詳細內容`}>詳細內容</a>
             </div>
           </li>
         ))}
@@ -116,7 +121,8 @@ const faqSchema = {
 
 <style>
   /* Hero */
-  .hero { padding-block: clamp(2.5rem, 6vw, 5rem) clamp(3rem, 7vw, 6rem); overflow: hidden; }
+  .hero { padding-block: clamp(2rem, 6vw, 5rem) clamp(1.5rem, 5vw, 4rem); overflow: hidden; }
+  .services { padding-top: clamp(2.5rem, 4vw, 3rem); }
   .hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(2rem, 5vw, 4rem); align-items: center; }
   .title { font-size: var(--step-4); line-height: 1.2; letter-spacing: 0.2em; font-weight: 700; }
   .intro { display: grid; gap: 1.1rem; max-width: 28rem; }
@@ -125,14 +131,17 @@ const faqSchema = {
   .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 0.5rem; }
   .hero-art { max-width: 32rem; justify-self: end; width: 100%; }
 
+  /* 手機、平板：文字先出現，羅盤縮小放在後面 */
   @media (max-width: 59.99rem) {
-    .hero-grid { grid-template-columns: 1fr; }
-    .hero-art { justify-self: center; max-width: 26rem; order: -1; margin-bottom: -0.5rem; }
+    .hero-grid { grid-template-columns: 1fr; gap: 2.5rem; }
+    .hero-art { justify-self: center; max-width: 22rem; }
   }
   @media (max-width: 29.99rem) {
-    .hero { padding-top: 1.5rem; }
+    .hero { padding-top: 1.75rem; }
+    .title { font-size: 2.6rem; letter-spacing: 0.16em; }
+    .intro { gap: 0.9rem; }
     .lead { font-size: var(--step-0); }
-    .hero-art { max-width: 15.5rem; }
+    .hero-art { max-width: 16rem; }
   }
 
   /* 服務 */
@@ -155,6 +164,17 @@ const faqSchema = {
   .facts div { display: flex; gap: 0.5rem; }
   .facts dt { color: var(--ink-soft); }
   .facts dd { margin: 0; }
+  .more { justify-self: start; font-size: var(--step--1); letter-spacing: 0.08em; margin-top: 0.2rem; }
+
+  /* 手機：字放在標題左邊，說明文字用滿整行寬度 */
+  @media (max-width: 37.5rem) {
+    .svc { grid-template-columns: 3.25rem minmax(0, 1fr); column-gap: 0.9rem; row-gap: 0.6rem; align-items: center; }
+    .svc-body { display: contents; }
+    .glyph { font-size: 1.75rem; border-width: 1px; }
+    .svc h3 { font-size: var(--step-1); }
+    .svc p, .facts, .more { grid-column: 1 / -1; }
+    .facts { display: grid; gap: 0.25rem; margin-top: 0.1rem; }
+  }
 
   /* 流程：真正的先後順序，所以用編號 */
   .process { background: var(--paper-2); }
@@ -163,11 +183,15 @@ const faqSchema = {
   .steps li::before { content: counter(step, cjk-ideographic); font: 600 var(--step--1)/1 var(--serif); color: var(--bronze); letter-spacing: 0.1em; }
   .steps p { color: var(--ink-soft); }
   @media (max-width: 59.99rem) { .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (max-width: 29.99rem) { .steps { grid-template-columns: 1fr; } }
+  @media (max-width: 29.99rem) {
+    .steps { grid-template-columns: 1fr; gap: 1.5rem; }
+    .steps li { grid-template-columns: 2rem minmax(0, 1fr); column-gap: 0.75rem; row-gap: 0.3rem; padding-top: 1rem; border-top-width: 1px; }
+    .steps li::before { grid-row: 1 / span 2; font-size: var(--step-1); line-height: 1.5; }
+  }
 
   /* FAQ */
   .faq-grid, .contact-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: clamp(1rem, 5vw, 4rem); align-items: start; }
-  @media (max-width: 59.99rem) { .faq-grid, .contact-grid { grid-template-columns: 1fr; } }
+  @media (max-width: 59.99rem) { .faq-grid, .contact-grid { grid-template-columns: 1fr; gap: 0; } }
   .qa { border-top: 1px solid var(--rule); }
   details { border-bottom: 1px solid var(--rule); }
   summary {
