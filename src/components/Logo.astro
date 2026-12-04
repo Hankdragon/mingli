@@ -1,13 +1,12 @@
 ---
-// 易善堂 logo：由名片描成向量，顏色跟著文字色（深淺色模式都適用）
-// mark = 只有太極（頁首、小尺寸）；full = 太極加元亨利貞（頁尾、大尺寸）
-import mark from '../assets/logo-mark.svg?raw';
-import full from '../assets/logo-full.svg?raw';
-interface Props { variant?: 'mark' | 'full'; class?: string; }
-const { variant = 'mark', class: cls } = Astro.props;
-const svg = (variant === 'full' ? full : mark).replace('<svg ', '<svg aria-hidden="true" focusable="false" ');
+// 易善堂 logo（太極＋元亨利貞），由名片描成向量。
+// 太極固定上白下黑，深淺色模式都一樣；元亨利貞跟著文字色。
+import logo from '../assets/logo.svg?raw';
+interface Props { class?: string; }
+const { class: cls } = Astro.props;
+const svg = logo.replace('<svg ', '<svg aria-hidden="true" focusable="false" ');
 ---
-<span class:list={['logo', `logo-${variant}`, cls]} set:html={svg} />
+<span class:list={['logo', cls]} set:html={svg} />
 
 <style>
   .logo { display: inline-block; flex: none; color: var(--ink); line-height: 0; }
