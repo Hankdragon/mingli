@@ -52,6 +52,7 @@ npm run dev
 
 其他設定：
 
+- 在舊的執行紀錄按「重新執行」只會做檢查、不會部署，避免舊網站蓋掉新網站；要重新部署請在 Actions 頁面對 main 按「Run workflow」
 - Actions 預設沒有任何權限，建置只能讀、部署只能寫 Pages；PR 只檢查不部署
 - `.github/dependabot.yml` 每週檢查套件與 Actions 更新，自動開 PR
 - `.nvmrc` 鎖定 Node 22
