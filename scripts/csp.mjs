@@ -29,7 +29,8 @@ for (const file of await htmlFiles(DIST)) {
 
   const policy = [
     "default-src 'none'",
-    `script-src 'self' ${[...scripts].join(' ')}`,
+    // 'unsafe-inline' 只給不支援雜湊的老舊瀏覽器用；新瀏覽器看到雜湊就會忽略它
+    `script-src 'self' 'unsafe-inline' ${[...scripts].join(' ')}`,
     `style-src 'self' ${[...styles].join(' ')}`,
     "img-src 'self'",
     "font-src 'self'",
@@ -38,6 +39,9 @@ for (const file of await htmlFiles(DIST)) {
     "base-uri 'none'",
     "form-action 'none'",
     'upgrade-insecure-requests',
+    // Trusted Types：禁止程式用 innerHTML 等方式把字串當成網頁內容塞進去（防 DOM 型 XSS）
+    "require-trusted-types-for 'script'",
+    "trusted-types 'none'",
   ].join('; ');
 
   const meta =
