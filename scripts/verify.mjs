@@ -15,7 +15,10 @@ for (const [k, v] of Object.entries(site.contacts)) {
   const url = typeof v === 'object' ? v?.url : null;
   if (url && !url.startsWith('https://')) fail('site.json', `contacts.${k}.url 必須是 https:// 開頭`);
 }
-if (site.contacts.phone && !/^0\d{1,3}-?\d{3,4}-?\d{3,4}$/.test(site.contacts.phone)) fail('site.json', `電話格式看起來不對：${site.contacts.phone}`);
+for (const key of ['phone', 'phoneCn']) {
+  const n = site.contacts[key];
+  if (n && !/^(\+\d{1,3}[ -]?)?0?\d{2,4}[ -]?\d{3,4}[ -]?\d{3,4}$/.test(n)) fail('site.json', `${key} 格式看起來不對：${n}`);
+}
 if (site.contacts.email && !/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(site.contacts.email)) fail('site.json', `Email 格式看起來不對：${site.contacts.email}`);
 if (site.credit?.url && !site.credit.url.startsWith('https://')) fail('site.json', 'credit.url 必須是 https:// 開頭');
 
