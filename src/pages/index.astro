@@ -17,10 +17,6 @@ const steps = [
   { title: '重點整理', text: '諮詢結束後提供文字重點，方便日後回頭對照。' },
 ];
 
-// 沒有定價（請洽詢）時不在每一列重複顯示，改在標題下說明一次
-const hasPrice = (s: { price: string }) => s.price && s.price !== '請洽詢';
-const anyUnpriced = services.some((s) => !hasPrice(s));
-
 const faqSchema = {
   '@context': 'https://schema.org',
   '@type': 'FAQPage',
@@ -53,7 +49,7 @@ const faqSchema = {
     <div class="wrap">
       <div class="section-head">
         <h2>服務項目</h2>
-        <p>知命、問事、安居，各有適合的方法。不確定該選哪一項，直接描述你的狀況，我們會幫你判斷。{anyUnpriced && '費用依項目與時間而定，歡迎詢價。'}</p>
+        <p>知命、問事、安居，各有適合的方法。不確定該選哪一項，直接描述你的狀況，我們會幫你判斷。</p>
       </div>
       <ul class="svc-list">
         {services.map((s) => (
@@ -65,7 +61,7 @@ const faqSchema = {
               <dl class="facts">
                 <div><dt>形式</dt><dd>{s.format}</dd></div>
                 <div><dt>時間</dt><dd>{s.duration}</dd></div>
-                {hasPrice(s) && <div><dt>費用</dt><dd>{s.price}</dd></div>}
+                <div><dt>費用</dt><dd>{s.price}</dd></div>
               </dl>
               <a class="more" href={u(`/services/${s.slug}/`)} aria-label={`了解${s.name}的詳細內容`}>詳細內容</a>
             </div>

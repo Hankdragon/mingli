@@ -5,7 +5,10 @@ import { readFile, writeFile } from 'node:fs/promises';
 import OpenCC from 'opencc-js';
 import { DIST, htmlFiles } from './lib.mjs';
 
-const convert = OpenCC.Converter({ from: 'twp', to: 'cn' });
+const opencc = OpenCC.Converter({ from: 'twp', to: 'cn' });
+// OpenCC 詞彙轉換在這個網站不合適的地方：這裡的「資料」是個人資料，不是電腦的「數據」
+const FIXES = [['数据', '资料']];
+const convert = (s) => FIXES.reduce((t, [a, b]) => t.replaceAll(a, b), opencc(s));
 const CJK = /[㐀-鿿]/;
 
 const decode = (s) =>
