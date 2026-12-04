@@ -1,9 +1,12 @@
 {
-  "name": "命理諮詢",
-  "seal": "命理",
+  "name": "易善堂",
+  "seal": "易善",
   "tagline": "八字、文王卦、易經、風水地理",
-  "description": "八字論命、文王卦占卜、易經解卦、陽宅風水勘察。線上或面談，LINE、微信預約。",
-  "area": "台灣",
+  "description": "易善堂堪輿命理，易老師親自諮詢：八字論命、文王卦占卜、易經解卦、陰陽宅風水、命名擇日、合婚安神。台灣與中國皆可線上諮詢，LINE、微信預約。",
+  "area": [
+    "台灣",
+    "中國"
+  ],
   "serviceMode": "線上諮詢｜全台風水勘察",
   "hours": "週二至週日 10:00–21:00（採預約制）",
   "booking": {
@@ -12,20 +15,24 @@
   },
   "contacts": {
     "line": {
-      "id": "",
+      "id": "Sea1618",
       "url": "https://line.me/ti/p/C5fv8STyL0",
       "qr": "/qr-line.svg"
     },
     "wechat": {
-      "id": "",
+      "id": "Waters0789",
       "url": "https://u.wechat.com/kGgvezr1YlM2TqrP4B-eT9E?s=4",
       "qr": "/qr-wechat.svg"
     },
     "phone": "0938-407-971",
+    "phoneCn": "+86 151-1228-1503",
     "email": "waters8001@gmail.com"
   },
   "credit": {
     "name": "Nerox",
     "url": "https://hankdragon.github.io/nerox/"
-  }
+  },
+  "fullName": "易善堂堪輿命理",
+  "subtitle": "堪輿命理",
+  "teacher": "易老師"
 }

@@ -29,7 +29,7 @@ const ext = (external: boolean) => (external ? { target: '_blank', rel: 'noopene
         <span class="seal" aria-hidden="true">{site.seal}</span>
         <span class="name">{site.name}</span>
       </a>
-      <p class="tag">{site.tagline}</p>
+      <p class="tag">{site.subtitle}｜{site.teacher}</p>
       <ul class="meta">
         <li><Icon name="clock" /> {site.hours}</li>
         <li><Icon name="pin" /> {site.serviceMode}</li>
@@ -71,7 +71,7 @@ const ext = (external: boolean) => (external ? { target: '_blank', rel: 'noopene
   <div class="wrap legal">
     <p class="note">諮詢內容僅供參考，重大醫療、法律與財務決定請諮詢相關專業人士。</p>
     <div class="bottom">
-      <p>© {year} {site.name}</p>
+      <p>© {year} {site.fullName}</p>
       {site.credit?.name && (
         <p>網站製作：{site.credit.url
           ? <a href={site.credit.url} target="_blank" rel="noopener">{site.credit.name}<span class="visually-hidden">（另開新視窗）</span></a>

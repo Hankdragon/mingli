@@ -12,7 +12,7 @@ import { u } from '../lib/url';
 
 const steps = [
   { title: '預約時段', text: `${site.booking.note}告訴我們想諮詢的項目與方便的時間。` },
-  { title: '提供資料', text: '依服務項目提供出生資料、問題或平面圖，讓老師事先排盤準備。' },
+  { title: '提供資料', text: `依服務項目提供出生資料、問題或平面圖，讓${site.teacher}事先排盤準備。` },
   { title: '進行諮詢', text: '線上視訊、面談或現場勘察。過程中有任何疑問都可以直接問。' },
   { title: '重點整理', text: '諮詢結束後提供文字重點，方便日後回頭對照。' },
 ];
@@ -28,8 +28,8 @@ const faqSchema = {
     <div class="wrap hero-grid">
       <div class="hero-text">
         <div class="intro">
-          <h1 class="title">{site.name}</h1>
-          <p class="lead">八字論命、文王卦、易經解卦、陽宅風水。用你聽得懂的話，把命盤和卦象說清楚。</p>
+          <h1 class="title">{site.name}<span class="sub">{site.subtitle}</span></h1>
+          <p class="lead">{site.teacher}親自諮詢。八字論命、文王卦、易經解卦、陰陽宅風水、命名擇日，用你聽得懂的話，把命盤和卦象說清楚。</p>
           <p class="mode">{site.serviceMode}</p>
           <div class="actions" data-hero-cta>
             {primary && (
@@ -121,6 +121,7 @@ const faqSchema = {
   .services { padding-top: clamp(2.5rem, 4vw, 3rem); }
   .hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(2rem, 5vw, 4rem); align-items: center; }
   .title { font-size: var(--step-4); line-height: 1.2; letter-spacing: 0.2em; font-weight: 700; }
+  .title .sub { display: block; margin-top: 0.5rem; font-size: 0.42em; letter-spacing: 0.45em; color: var(--bronze); font-weight: 600; }
   .intro { display: grid; gap: 1.1rem; max-width: 28rem; }
   .lead { font-size: var(--step-1); line-height: 1.75; }
   .mode { color: var(--ink-soft); font-size: var(--step--1); letter-spacing: 0.1em; }
