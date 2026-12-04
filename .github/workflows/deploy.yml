@@ -20,7 +20,23 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: read
+    outputs:
+      latest: ${{ steps.fresh.outputs.latest }}
     steps:
+      # 在舊的執行紀錄按「重新執行」時，程式碼是舊版本；只做檢查、不部署，避免舊網站蓋掉新網站
+      - name: Check this is the latest commit on main
+        id: fresh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then echo "latest=false" >> "$GITHUB_OUTPUT"; exit 0; fi
+          head=$(gh api "repos/${{ github.repository }}/commits/main" --jq .sha)
+          if [ "$head" = "${{ github.sha }}" ]; then
+            echo "latest=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "latest=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::這是舊版本（${GITHUB_SHA:0:7}）的重新執行，最新版是 ${head:0:7}。只做檢查，不會部署。"
+          fi
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
@@ -40,13 +56,13 @@ jobs:
           SITE_URL: https://${{ github.repository_owner }}.github.io
           BASE_PATH: /${{ github.event.repository.name }}
       - uses: actions/upload-pages-artifact@v5
-        if: github.event_name != 'pull_request'
+        if: steps.fresh.outputs.latest == 'true'
         with:
           path: dist
 
-  # 只有推到 main 才部署；PR 只做檢查
+  # 只有 main 的最新版本才部署；PR 和舊版本的重新執行只做檢查
   deploy:
-    if: github.event_name != 'pull_request'
+    if: needs.build.outputs.latest == 'true'
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 10
