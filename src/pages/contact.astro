@@ -4,6 +4,7 @@ import ContactList from '../components/ContactList.astro';
 import QrCodes from '../components/QrCodes.astro';
 import Icon from '../components/Icon.astro';
 import site from '../data/site.json';
+import { u } from '../lib/url';
 
 const checklist = [
   '想諮詢的項目，以及大致的問題',
@@ -30,6 +31,7 @@ const checklist = [
         <section class="box">
           <h2>預約時請告訴我們</h2>
           <ul>{checklist.map((x) => <li>{x}</li>)}</ul>
+          <p class="privacy">你提供的資料只用於這次諮詢，詳見<a href={u('/privacy/')}>隱私權與個資告知</a>。</p>
         </section>
         <section class="box">
           <h2>服務時間與地點</h2>
@@ -55,6 +57,7 @@ const checklist = [
   .box ul { list-style: none; display: grid; gap: 0.5rem; }
   .box li { padding-left: 1.4em; position: relative; }
   .box li::before { content: ''; position: absolute; left: 0.2em; top: 0.8em; width: 0.5em; height: 0.5em; border: 1px solid var(--bronze); transform: rotate(45deg); }
+  .privacy { margin-top: 1rem; font-size: var(--step--1); color: var(--ink-soft); }
   .meta { display: flex; gap: 0.6rem; align-items: flex-start; color: var(--ink-soft); }
   .meta + .meta { margin-top: 0.5rem; }
   .meta :global(svg) { width: 1.1rem; height: 1.1rem; flex: none; margin-top: 0.35rem; }
