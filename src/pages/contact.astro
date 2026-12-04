@@ -4,10 +4,9 @@ import ContactList from '../components/ContactList.astro';
 import QrCodes from '../components/QrCodes.astro';
 import Icon from '../components/Icon.astro';
 import site from '../data/site.json';
-import services from '../data/services.json';
 
 const checklist = [
-  '想諮詢的項目（' + services.map((s) => s.name).join('、') + '）',
+  '想諮詢的項目，以及大致的問題',
   '方便的日期與時段',
   '線上、面談或現場勘察',
   '稱呼方式（可用暱稱）',
