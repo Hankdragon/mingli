@@ -1,0 +1,116 @@
+---
+import Base from '../layouts/Base.astro';
+import site from '../data/site.json';
+import services from '../data/services.json';
+import { contacts } from '../lib/contacts';
+import { u } from '../lib/url';
+
+const [y, m, d] = site.privacy.updated.split('-').map(Number);
+const updated = `${y} 年 ${m} 月 ${d} 日`;
+const serviceNames = services.map((s) => s.name).join('、');
+const ext = (external: boolean) => (external ? { target: '_blank', rel: 'noopener' } : {});
+---
+<Base title="隱私權與個資告知" description={`${site.fullName}如何蒐集、使用與保管你的個人資料，以及你可以行使的權利。`}>
+  <article class="wrap page">
+    <header class="head">
+      <h1>隱私權與個資告知</h1>
+      <p>{site.fullName}（以下稱「本堂」）重視你的個人資料。依《個人資料保護法》第 8 條，在你提供資料前，先說明以下事項。</p>
+      <p class="updated">最後更新：<time datetime={site.privacy.updated}>{updated}</time></p>
+    </header>
+
+    <section>
+      <h2>一、蒐集者與聯絡方式</h2>
+      <p>{site.fullName}，負責人{site.teacher}。對個人資料有任何問題，可以透過下列方式聯絡：</p>
+      <ul class="contacts">
+        {contacts.map((c) => (
+          <li><span class="k">{c.label}</span> <a href={c.href} {...ext(c.external)}>{c.value}{c.external && <span class="visually-hidden">（另開新視窗）</span>}</a></li>
+        ))}
+      </ul>
+    </section>
+
+    <section>
+      <h2>二、蒐集目的</h2>
+      <p>提供{serviceNames}等諮詢服務，以及預約、聯繫與諮詢後的問答，屬「消費者、客戶管理與服務」（代號 090）。未經你同意，不會用於與服務無關的用途，也不會用於行銷。</p>
+    </section>
+
+    <section>
+      <h2>三、蒐集的個人資料</h2>
+      <ul class="list">
+        <li><strong>聯絡資料</strong>：姓名或稱呼、電話、LINE／微信帳號、Email</li>
+        <li><strong>命理資料</strong>：性別、出生年月日時、出生地；合婚或命名時，相關家人的出生資料</li>
+        <li><strong>風水資料</strong>：地址、房屋平面圖、照片與坐向</li>
+        <li><strong>諮詢內容</strong>：你在諮詢中主動告知的情況與問題</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>四、利用的期間、地區、對象與方式</h2>
+      <dl class="terms">
+        <div><dt>期間</dt><dd>{site.privacy.retention}。你也可以隨時要求提前刪除；法律另有規定須保存者除外。</dd></div>
+        <div><dt>地區</dt><dd>本堂提供服務的地區（台灣、中國大陸）。</dd></div>
+        <div><dt>對象</dt><dd>僅限{site.teacher}為提供服務使用。不會提供或出售給第三人，除非依法律規定或經你同意。</dd></div>
+        <div><dt>方式</dt><dd>以電子檔或紙本保存，用於排盤、勘察、整理諮詢重點與聯繫。</dd></div>
+      </dl>
+    </section>
+
+    <section>
+      <h2>五、你的權利</h2>
+      <p>依《個人資料保護法》第 3 條，你可以隨時透過第一項的聯絡方式，對你的個人資料行使下列權利，本堂確認身分後會儘快處理：</p>
+      <ul class="list">
+        <li>查詢或請求閱覽</li>
+        <li>請求製給複製本</li>
+        <li>請求補充或更正</li>
+        <li>請求停止蒐集、處理或利用</li>
+        <li>請求刪除</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>六、不提供資料的影響</h2>
+      <p>是否提供個人資料由你自由決定。若不提供出生時間、地址或平面圖等必要資料，可能無法排盤或勘察，或只能提供部分服務。</p>
+    </section>
+
+    <section>
+      <h2>七、關於本網站</h2>
+      <ul class="list">
+        <li>本網站沒有表單、會員或留言功能，不使用 Cookie，也沒有廣告或追蹤程式。</li>
+        <li>你選擇的外觀（淺色／深色）與繁簡設定，只存在你自己的瀏覽器裡，不會傳給本堂。</li>
+        <li>網站由 GitHub Pages 託管，GitHub 可能為了維運與安全記錄連線資訊（例如 IP 位址），詳見 GitHub 的隱私權聲明。</li>
+        <li>透過 LINE、微信或 Email 聯絡時，訊息同時受各平台的隱私政策規範。</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>八、資料保管</h2>
+      <p>本堂會以合理方式保管你的資料，未經你同意，不會將你的資料或諮詢內容當作案例公開。</p>
+    </section>
+
+    <section>
+      <h2>九、告知內容的修訂</h2>
+      <p>本告知如有修改，會更新於此頁並調整上方的最後更新日期。</p>
+    </section>
+
+    <p class="back"><a href={u('/contact/')}>回到預約與聯絡</a></p>
+  </article>
+</Base>
+
+<style>
+  .page { padding-block: clamp(2.5rem, 6vw, 4.5rem) clamp(4rem, 9vw, 6rem); max-width: min(100% - 2 * var(--gutter), 46rem); }
+  .head { display: grid; gap: 0.9rem; margin-bottom: clamp(2rem, 5vw, 3rem); }
+  h1 { font-size: var(--step-3); letter-spacing: 0.08em; }
+  .head p { color: var(--ink-soft); }
+  .updated { font-size: var(--step--1); }
+  section { padding-block: 1.5rem; border-top: 1px solid var(--rule); display: grid; gap: 0.75rem; }
+  h2 { font-size: var(--step-1); letter-spacing: 0.06em; }
+  .list { list-style: none; display: grid; gap: 0.5rem; }
+  .list li { padding-left: 1.4em; position: relative; }
+  .list li::before { content: ''; position: absolute; left: 0.2em; top: 0.8em; width: 0.5em; height: 0.5em; border: 1px solid var(--bronze); transform: rotate(45deg); }
+  .contacts { list-style: none; display: grid; gap: 0.3rem; }
+  .k { display: inline-block; min-width: 6.5em; color: var(--ink-soft); font-size: var(--step--1); }
+  .terms { display: grid; gap: 0.75rem; margin: 0; }
+  .terms div { display: grid; grid-template-columns: 3.5em minmax(0, 1fr); gap: 0.75rem; }
+  .terms dt { color: var(--bronze); font-weight: 600; }
+  .terms dd { margin: 0; }
+  strong { font-weight: 600; }
+  .back { margin-top: 2rem; }
+</style>

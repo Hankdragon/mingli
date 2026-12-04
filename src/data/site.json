@@ -34,5 +34,9 @@
   },
   "fullName": "易善堂堪輿命理",
   "subtitle": "堪輿命理",
-  "teacher": "易老師"
+  "teacher": "易老師",
+  "privacy": {
+    "retention": "諮詢結束後保留一年，期滿刪除",
+    "updated": "2026-12-04"
+  }
 }
