@@ -195,7 +195,7 @@ const faqSchema = {
 
   /* FAQ */
   .faq-grid, .contact-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: clamp(1rem, 5vw, 4rem); align-items: start; }
-  @media (max-width: 59.99rem) { .faq-grid, .contact-grid { grid-template-columns: 1fr; gap: 0; } }
+  @media (max-width: 59.99rem) { .faq-grid, .contact-grid { grid-template-columns: minmax(0, 1fr); gap: 0; } }
   .qa { border-top: 1px solid var(--rule); }
   details { border-bottom: 1px solid var(--rule); }
   summary {
