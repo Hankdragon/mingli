@@ -1,7 +1,6 @@
 ---
 import site from '../data/site.json';
 import services from '../data/services.json';
-import ContactList from './ContactList.astro';
 import Icon from './Icon.astro';
 import { primary, contacts } from '../lib/contacts';
 import { u } from '../lib/url';
@@ -9,44 +8,79 @@ interface Props { showContacts?: boolean; }
 const { showContacts = true } = Astro.props;
 const phone = contacts.find((c) => c.key === 'phone');
 const year = new Date().getFullYear();
+
+// 手機版頂部沒有選單，頁尾導覽是唯一的站內導覽
+const sitemap = [
+  { href: u('/'), label: '首頁' },
+  { href: u('/#process'), label: '預約流程' },
+  { href: u('/#faq'), label: '常見問題' },
+  { href: u('/contact/'), label: '預約與聯絡' },
+];
+const ext = (external: boolean) => (external ? { target: '_blank', rel: 'noopener' } : {});
 ---
 <footer class="site-footer">
   <div class:list={['wrap', 'grid', { 'no-contacts': !showContacts }]}>
     <div class="about">
-      <p class="name">{site.name}</p>
+      <a class="brand" href={u('/')}>
+        <span class="seal" aria-hidden="true">{site.seal}</span>
+        <span class="name">{site.name}</span>
+      </a>
       <p class="tag">{site.tagline}</p>
-      <p class="meta"><Icon name="clock" /> {site.hours}</p>
-      <p class="meta"><Icon name="pin" /> {site.serviceMode}</p>
+      <ul class="meta">
+        <li><Icon name="clock" /> {site.hours}</li>
+        <li><Icon name="pin" /> {site.serviceMode}</li>
+      </ul>
     </div>
-    <div>
-      <h2 class="h">服務項目</h2>
+
+    <nav class="col" aria-labelledby="f-services">
+      <h2 class="h" id="f-services">服務項目</h2>
       <ul class="links">
         {services.map((s) => <li><a href={u(`/services/${s.slug}/`)}>{s.name}</a></li>)}
       </ul>
-    </div>
+    </nav>
+
+    <nav class="col" aria-labelledby="f-site">
+      <h2 class="h" id="f-site">網站導覽</h2>
+      <ul class="links">
+        {sitemap.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+      </ul>
+    </nav>
+
     {showContacts && (
-      <div>
+      <div class="col contact">
         <h2 class="h">聯絡方式</h2>
-        <ContactList />
+        <ul class="chips">
+          {contacts.map((c) => (
+            <li>
+              <a href={c.href} {...ext(c.external)}>
+                <Icon name={c.key} />
+                <span>{c.key === 'phone' || c.key === 'mail' ? c.value : c.label}</span>
+                {c.external && <span class="visually-hidden">（另開新視窗）</span>}
+              </a>
+            </li>
+          ))}
+        </ul>
       </div>
     )}
   </div>
+
   <div class="wrap legal">
-    <p>
-      © {year} {site.name}
+    <p class="note">諮詢內容僅供參考，重大醫療、法律與財務決定請諮詢相關專業人士。</p>
+    <div class="bottom">
+      <p>© {year} {site.name}</p>
       {site.credit?.name && (
-        <span class="credit">網站製作：{site.credit.url
+        <p>網站製作：{site.credit.url
           ? <a href={site.credit.url} target="_blank" rel="noopener">{site.credit.name}<span class="visually-hidden">（另開新視窗）</span></a>
-          : site.credit.name}</span>
+          : site.credit.name}</p>
       )}
-    </p>
-    <p>命理諮詢僅供參考，重大醫療、法律與財務決定請諮詢相關專業人士。</p>
+      <a class="top" href="#main">回到頂端</a>
+    </div>
   </div>
 </footer>
 
 {primary && (
   <div class="mobile-cta" role="region" aria-label="快速預約" data-mobile-cta>
-    <a class="btn btn-primary" href={primary.href} {...(primary.external ? { target: '_blank', rel: 'noopener' } : {})}>
+    <a class="btn btn-primary" href={primary.href} {...ext(primary.external)}>
       <Icon name={primary.key} /> {primary.label} 預約
     </a>
     {phone && phone !== primary && (
@@ -65,27 +99,54 @@ const year = new Date().getFullYear();
 </script>
 
 <style>
-  .site-footer { background: var(--paper-2); border-top: 1px solid var(--rule); padding-top: clamp(3rem, 7vw, 4.5rem); }
-  .grid { display: grid; gap: 2.5rem; grid-template-columns: 1.3fr 1fr 1.2fr; }
-  .grid.no-contacts { grid-template-columns: 1.3fr 1fr; }
-  .name { font: 600 var(--step-2)/1.3 var(--serif); letter-spacing: 0.2em; }
-  .tag { color: var(--ink-soft); margin: 0.4rem 0 1.25rem; }
-  .meta { display: flex; gap: 0.6rem; align-items: flex-start; color: var(--ink-soft); font-size: var(--step--1); line-height: 1.7; margin-top: 0.4rem; }
-  .meta :global(svg) { width: 1.1rem; height: 1.1rem; flex: none; margin-top: 0.2rem; }
-  .h { font: 600 var(--step-0)/1.4 var(--serif); letter-spacing: 0.15em; margin-bottom: 0.75rem; }
-  .links { list-style: none; display: grid; gap: 0.35rem; }
-  .links a { color: var(--ink); text-decoration: none; }
-  .links a:hover { text-decoration: underline; }
-  .credit { margin-left: 1.25rem; }
-  .credit a { color: inherit; }
-  .credit a:hover { color: var(--ink); }
+  .site-footer { background: var(--paper-2); border-top: 1px solid var(--rule); padding-top: clamp(2.75rem, 6vw, 4rem); }
+
+  .grid { display: grid; gap: 2rem 3rem; grid-template-columns: minmax(0, 1.5fr) repeat(2, minmax(0, 0.8fr)) minmax(0, 1.2fr); }
+  .grid.no-contacts { grid-template-columns: minmax(0, 1.5fr) repeat(2, minmax(0, 0.8fr)); }
+
+  .brand { display: inline-flex; align-items: center; gap: 0.7rem; color: var(--ink); text-decoration: none; }
+  .seal {
+    display: grid; place-items: center; width: 2.2rem; height: 2.2rem; border-radius: 3px;
+    background: var(--seal); color: var(--seal-ink);
+    box-shadow: inset 0 0 0 2px var(--seal), inset 0 0 0 3px var(--seal-ink);
+    font: 700 0.8rem/1.05 var(--serif); writing-mode: vertical-rl; letter-spacing: 0;
+  }
+  .name { font: 600 var(--step-1)/1.2 var(--serif); letter-spacing: 0.18em; }
+  .tag { color: var(--ink-soft); margin: 0.75rem 0 1rem; font-size: var(--step--1); letter-spacing: 0.08em; }
+  .meta { list-style: none; display: grid; gap: 0.35rem; color: var(--ink-soft); font-size: var(--step--1); line-height: 1.6; }
+  .meta li { display: flex; gap: 0.55rem; align-items: flex-start; }
+  .meta :global(svg) { width: 1.05rem; height: 1.05rem; flex: none; margin-top: 0.15rem; }
+
+  .h { font: 600 var(--step--1)/1.4 var(--sans); letter-spacing: 0.12em; color: var(--ink-soft); margin-bottom: 0.8rem; }
+  .links { list-style: none; display: grid; gap: 0.15rem; }
+  .links a { display: inline-block; padding-block: 0.3rem; color: var(--ink); text-decoration: none; }
+  .links a:hover { color: var(--indigo); text-decoration: underline; }
+
+  .chips { list-style: none; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .chips a {
+    display: inline-flex; align-items: center; gap: 0.45rem; min-height: 2.5rem; padding: 0 0.9rem 0 0.75rem;
+    border: 1px solid var(--rule); border-radius: 999px; color: var(--ink); text-decoration: none;
+    font-size: var(--step--1); overflow-wrap: anywhere;
+  }
+  .chips a:hover { border-color: var(--ink); }
+  .chips :global(svg) { width: 1.05rem; height: 1.05rem; flex: none; color: var(--indigo); }
+
   .legal {
-    display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 2rem;
-    margin-top: 3rem; padding-block: 1.5rem; border-top: 1px solid var(--rule);
-    font-size: var(--step--1); color: var(--ink-soft);
+    display: grid; gap: 0.75rem;
+    margin-top: clamp(2.25rem, 5vw, 3rem); padding-block: 1.25rem 1.5rem; border-top: 1px solid var(--rule);
+    font-size: var(--step--1); color: var(--ink-soft); line-height: 1.7;
+  }
+  .bottom { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1.5rem; }
+  .bottom a { color: inherit; }
+  .bottom a:hover { color: var(--ink); }
+  .top { margin-left: auto; text-decoration: none; }
+  .top::after { content: ' ↑'; }
+
+  @media (max-width: 59.99rem) {
+    .grid, .grid.no-contacts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .about, .contact { grid-column: 1 / -1; }
   }
   @media (max-width: 47.99rem) {
-    .grid, .grid.no-contacts { grid-template-columns: 1fr; }
     /* 留出底部預約列的高度，頁尾底色延伸到最下面 */
     .site-footer { padding-bottom: calc(5.25rem + env(safe-area-inset-bottom)); }
   }
@@ -97,13 +158,13 @@ const year = new Date().getFullYear();
       padding: 0.75rem var(--gutter) calc(0.75rem + env(safe-area-inset-bottom));
       background: color-mix(in srgb, var(--paper) 92%, transparent);
       backdrop-filter: blur(10px); border-top: 1px solid var(--rule);
+      transition: transform 0.25s ease, opacity 0.25s ease;
     }
-    .mobile-cta { transition: transform 0.25s ease, opacity 0.25s ease; }
     .mobile-cta.is-hidden { transform: translateY(110%); opacity: 0; visibility: hidden; transition: transform 0.25s ease, opacity 0.25s ease, visibility 0s 0.25s; }
     .mobile-cta .btn-primary { flex: 1; }
+    .mobile-cta .call { width: 3rem; padding: 0; flex: none; }
   }
   @media (max-width: 47.99rem) and (prefers-reduced-motion: reduce) {
     .mobile-cta, .mobile-cta.is-hidden { transition: none; }
-    .mobile-cta .call { width: 3rem; padding: 0; }
   }
 </style>
