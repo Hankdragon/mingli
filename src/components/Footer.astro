@@ -4,8 +4,12 @@ import services from '../data/services.json';
 import Icon from './Icon.astro';
 import { primary, contacts } from '../lib/contacts';
 import { u } from '../lib/url';
-interface Props { showContacts?: boolean; }
-const { showContacts = true } = Astro.props;
+interface Props {
+  showContacts?: boolean;
+  /** 頁面上方已有預約按鈕（首頁）：底部預約列一開始先收起來 */
+  heroCta?: boolean;
+}
+const { showContacts = true, heroCta = false } = Astro.props;
 const phone = contacts.find((c) => c.key === 'phone');
 const year = new Date().getFullYear();
 
@@ -79,7 +83,7 @@ const ext = (external: boolean) => (external ? { target: '_blank', rel: 'noopene
 </footer>
 
 {primary && (
-  <div class="mobile-cta" role="region" aria-label="快速預約" data-mobile-cta>
+  <div class:list={['mobile-cta', { 'is-hidden': heroCta }]} role="region" aria-label="快速預約" data-mobile-cta>
     <a class="btn btn-primary" href={primary.href} {...ext(primary.external)}>
       <Icon name={primary.key} /> {primary.label} 預約
     </a>
@@ -105,12 +109,7 @@ const ext = (external: boolean) => (external ? { target: '_blank', rel: 'noopene
   .grid.no-contacts { grid-template-columns: minmax(0, 1.5fr) repeat(2, minmax(0, 0.8fr)); }
 
   .brand { display: inline-flex; align-items: center; gap: 0.7rem; color: var(--ink); text-decoration: none; }
-  .seal {
-    display: grid; place-items: center; width: 2.2rem; height: 2.2rem; border-radius: 3px;
-    background: var(--seal); color: var(--seal-ink);
-    box-shadow: inset 0 0 0 2px var(--seal), inset 0 0 0 3px var(--seal-ink);
-    font: 700 0.8rem/1.05 var(--serif); writing-mode: vertical-rl; letter-spacing: 0;
-  }
+  .brand .seal { --seal-size: 2.2rem; }
   .name { font: 600 var(--step-1)/1.2 var(--serif); letter-spacing: 0.18em; }
   .tag { color: var(--ink-soft); margin: 0.75rem 0 1rem; font-size: var(--step--1); letter-spacing: 0.08em; }
   .meta { list-style: none; display: grid; gap: 0.35rem; color: var(--ink-soft); font-size: var(--step--1); line-height: 1.6; }

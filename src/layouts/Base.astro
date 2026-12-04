@@ -9,8 +9,17 @@ import Footer from '../components/Footer.astro';
 import { contacts } from '../lib/contacts';
 import { u } from '../lib/url';
 
-interface Props { title?: string; description?: string; jsonld?: Record<string, unknown>[]; footerContacts?: boolean; }
-const { title, description = site.description, jsonld = [], footerContacts = true } = Astro.props;
+interface Props {
+  title?: string;
+  description?: string;
+  jsonld?: Record<string, unknown>[];
+  footerContacts?: boolean;
+  /** 頁面上方有預約按鈕（首頁） */
+  heroCta?: boolean;
+  /** 404 等不該被搜尋引擎收錄的頁面 */
+  noindex?: boolean;
+}
+const { title, description = site.description, jsonld = [], footerContacts = true, heroCta = false, noindex = false } = Astro.props;
 const fullTitle = title ? `${title}｜${site.name}` : `${site.name}｜${site.tagline}`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 
@@ -50,7 +59,7 @@ const schemas = [business, ...jsonld];
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={canonical} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
     <link rel="icon" href={u('/favicon.svg')} type="image/svg+xml" />
     <link rel="sitemap" href={u('/sitemap-index.xml')} />
     <meta name="theme-color" content="#eceee8" media="(prefers-color-scheme: light)" />
@@ -61,7 +70,7 @@ const schemas = [business, ...jsonld];
     <meta property="og:site_name" content={site.name} />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
-    <meta property="og:url" content={canonical} />
+    {!noindex && <meta property="og:url" content={canonical} />}
     <meta property="og:image" content={ogImage} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
@@ -83,6 +92,6 @@ const schemas = [business, ...jsonld];
     <main id="main" tabindex="-1">
       <slot />
     </main>
-    <Footer showContacts={footerContacts} />
+    <Footer showContacts={footerContacts} heroCta={heroCta} />
   </body>
 </html>

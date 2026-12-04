@@ -37,3 +37,23 @@ npm run dev
 - 繁體／簡體：同一個網址，按「简」就地切換並記住選擇。只要維護繁體內容，建置時 `scripts/zh-hans.mjs` 會自動產生對照表（OpenCC 轉換，含詞彙轉換）
 - 淺色／深色／跟隨系統三種外觀，手機版底部有固定的預約按鈕
 - SEO：sitemap、robots.txt、Open Graph、結構化資料（ProfessionalService、FAQPage、BreadcrumbList）
+
+## 資安與穩定
+
+每次推上 `main`，GitHub Actions 會依序執行，任何一步失敗就**不會部署**，線上網站維持上一版：
+
+1. `npm audit`：檢查套件有沒有已知的高風險漏洞
+2. `npm run check`：TypeScript 嚴格模式型別檢查
+3. `npm run build`：
+   - `astro build` 產生網站
+   - `scripts/zh-hans.mjs` 加入繁簡切換
+   - `scripts/csp.mjs` 為每頁加上內容安全政策（CSP）：只允許本站的檔案與目前這幾段內嵌程式執行，被插入的惡意程式會被瀏覽器拒絕
+   - `scripts/verify.mjs` 檢查站內連結、錨點、SEO 標籤、假資料、外部連結的 `noopener`、設定檔格式
+
+其他設定：
+
+- Actions 預設沒有任何權限，建置只能讀、部署只能寫 Pages；PR 只檢查不部署
+- `.github/dependabot.yml` 每週檢查套件與 Actions 更新，自動開 PR
+- `.nvmrc` 鎖定 Node 22
+
+注意：寫新元件時不要用 `style="..."` 或 `onclick="..."`，CSP 會擋掉，`csp.mjs` 也會直接讓建置失敗。

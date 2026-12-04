@@ -1,26 +1,16 @@
 // 建置後執行：為每個頁面產生「繁體 → 簡體」對照表，嵌在頁面最後。
 // 訪客按「简」時，就地把頁面文字換成簡體，網址不變；選擇會記在瀏覽器裡。
 // 內容只要維護繁體版。
-import { readFile, writeFile, readdir } from 'node:fs/promises';
-import { join } from 'node:path';
+import { readFile, writeFile } from 'node:fs/promises';
 import OpenCC from 'opencc-js';
+import { DIST, htmlFiles } from './lib.mjs';
 
-const DIST = 'dist';
 const convert = OpenCC.Converter({ from: 'twp', to: 'cn' });
 const CJK = /[㐀-鿿]/;
 
 const decode = (s) =>
   s.replace(/&(amp|lt|gt|quot|#39|#x27);/g, (_, e) => ({ amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'", '#x27': "'" })[e]);
 
-async function htmlFiles(dir) {
-  const out = [];
-  for (const e of await readdir(dir, { withFileTypes: true })) {
-    const p = join(dir, e.name);
-    if (e.isDirectory()) { if (e.name !== '_astro') out.push(...(await htmlFiles(p))); }
-    else if (e.name.endsWith('.html')) out.push(p);
-  }
-  return out;
-}
 
 // 在瀏覽器執行：依對照表替換文字節點與 title / aria-label
 const runtime = `(function () {
