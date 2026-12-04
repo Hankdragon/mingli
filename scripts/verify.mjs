@@ -58,7 +58,8 @@ for (const [file, html] of pages) {
   // 只有 canonical 是我們自己產生的完整網址，另外檢查。
   const canon = html.match(/<link rel="canonical" href="([^"]+)"/)?.[1];
   if (canon) {
-    const own = (process.env.SITE_URL || 'https://hankdragon.github.io').replace(/\/$/, '') + base + '/';
+    // 用 URL 正規化（網域不分大小寫：Hankdragon.github.io = hankdragon.github.io）
+    const own = new URL(base + '/', process.env.SITE_URL || 'https://hankdragon.github.io').href;
     if (!canon.startsWith(own)) fail(file, `canonical 不是本站網址：${canon}`);
     else {
       const rel = canon.slice(own.length);
