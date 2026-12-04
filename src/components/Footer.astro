@@ -32,7 +32,14 @@ const year = new Date().getFullYear();
     )}
   </div>
   <div class="wrap legal">
-    <p>© {year} {site.name}</p>
+    <p>
+      © {year} {site.name}
+      {site.credit?.name && (
+        <span class="credit">網站製作：{site.credit.url
+          ? <a href={site.credit.url} target="_blank" rel="noopener">{site.credit.name}<span class="visually-hidden">（另開新視窗）</span></a>
+          : site.credit.name}</span>
+      )}
+    </p>
     <p>命理諮詢僅供參考，重大醫療、法律與財務決定請諮詢相關專業人士。</p>
   </div>
 </footer>
@@ -69,6 +76,9 @@ const year = new Date().getFullYear();
   .links { list-style: none; display: grid; gap: 0.35rem; }
   .links a { color: var(--ink); text-decoration: none; }
   .links a:hover { text-decoration: underline; }
+  .credit { margin-left: 1.25rem; }
+  .credit a { color: inherit; }
+  .credit a:hover { color: var(--ink); }
   .legal {
     display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 2rem;
     margin-top: 3rem; padding-block: 1.5rem; border-top: 1px solid var(--rule);
