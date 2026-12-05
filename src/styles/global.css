@@ -1,4 +1,4 @@
-/* ── 色彩：淺色為純白（同「脆」），深色為墨灰；銅色只用在品牌點綴 ───────── */
+/* ── 色彩：淺色為純白（同「脆」），深色為石板藍灰；銅色只用在品牌點綴 ───────── */
 :root {
   --paper: #ffffff;
   --paper-2: #f5f5f5;
@@ -31,39 +31,39 @@
 }
 
 :root[data-theme="dark"] {
-  --paper: #1c1c1e;
-  --paper-2: #2c2c2e;
-  --ink: #ededed;
-  --ink-soft: #a0a0a5;
-  --indigo: #ededed;
-  --bronze: #c9a66b;
-  --bronze-line: #5e5240;
+  --paper: #202429;
+  --paper-2: #2a2f35;
+  --ink: #eceff2;
+  --ink-soft: #a3abb4;
+  --indigo: #eceff2;
+  --bronze: #d2b071;
+  --bronze-line: #5f5642;
   --seal: #e0483d;
   --seal-ink: #ffffff;
   --rule: rgb(255 255 255 / 0.13);
   --focus: #0a84ff;
-  --accent: #ededed;
-  --accent-hover: #d1d1d6;
-  --on-accent: #1c1c1e;
+  --accent: #eceff2;
+  --accent-hover: #cfd5db;
+  --on-accent: #202429;
   color-scheme: dark;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --paper: #1c1c1e;
-    --paper-2: #2c2c2e;
-    --ink: #ededed;
-    --ink-soft: #a0a0a5;
-    --indigo: #ededed;
-    --bronze: #c9a66b;
-    --bronze-line: #5e5240;
+    --paper: #202429;
+    --paper-2: #2a2f35;
+    --ink: #eceff2;
+    --ink-soft: #a3abb4;
+    --indigo: #eceff2;
+    --bronze: #d2b071;
+    --bronze-line: #5f5642;
     --seal: #e0483d;
     --seal-ink: #ffffff;
     --rule: rgb(255 255 255 / 0.13);
     --focus: #0a84ff;
-    --accent: #ededed;
-    --accent-hover: #d1d1d6;
-    --on-accent: #1c1c1e;
+    --accent: #eceff2;
+    --accent-hover: #cfd5db;
+    --on-accent: #202429;
     color-scheme: dark;
   }
 }
