@@ -39,6 +39,7 @@ const nav = [
     </div>
 
     <!-- 繁簡切換：對照表與程式由 scripts/zh-hans.mjs 在建置後加入 -->
+    <button class="font" type="button" data-font-toggle title="調整字體大小" aria-label="調整字體大小"><span aria-hidden="true">字</span></button>
     <button class="lang" type="button" data-script-toggle lang="zh-Hans" title="切换为简体中文" aria-label="切换为简体中文">简</button>
   </div>
 </header>
@@ -61,33 +62,44 @@ const nav = [
   };
 
   apply((root.dataset.mode as Mode) || 'auto', false);
+
+  // 字體大小：標準 → 大 → 特大 → 標準
+  const sizes = ['m', 'l', 'xl'] as const;
+  document.querySelector('[data-font-toggle]')?.addEventListener('click', () => {
+    const now = (root.dataset.font as (typeof sizes)[number]) || 'm';
+    const next = sizes[(sizes.indexOf(now) + 1) % sizes.length];
+    if (next === 'm') delete root.dataset.font; else root.dataset.font = next;
+    try { localStorage.setItem('font', next); } catch {}
+  });
   buttons.forEach((b) => b.addEventListener('click', () => apply(b.dataset.themeSet as Mode)));
 </script>
 
 <style>
+  /* 頁首固定 16px 基準，不跟著「字體大小」放大，避免手機上擠不下 */
   .site-header {
+    font-size: 16px;
     position: sticky; top: 0; z-index: 20;
     background: color-mix(in srgb, var(--paper) 88%, transparent);
     backdrop-filter: blur(10px);
     border-bottom: 1px solid var(--rule);
   }
-  .bar { display: flex; align-items: center; gap: 1.5rem; min-height: 4.25rem; }
-  .brand { display: flex; align-items: center; gap: 0.75rem; text-decoration: none; color: var(--ink); }
-  .brand :global(.brand-logo) { width: 3.75rem; }
-  .brand-name { font: 600 var(--step-1)/1 var(--serif); letter-spacing: 0.18em; white-space: nowrap; }
+  .bar { display: flex; align-items: center; gap: 1.5em; min-height: 4.25em; }
+  .brand { display: flex; align-items: center; gap: 0.75em; text-decoration: none; color: var(--ink); }
+  .brand :global(.brand-logo) { width: 3.75em; }
+  .brand-name { font: 600 1.25em/1 var(--serif); letter-spacing: 0.18em; white-space: nowrap; }
 
   nav { margin-left: auto; }
-  nav ul { list-style: none; display: flex; gap: 0.25rem; }
+  nav ul { list-style: none; display: flex; gap: 0.25em; }
   nav a {
-    display: block; padding: 0.5rem 0.8rem; color: var(--ink); text-decoration: none;
-    font-size: var(--step--1); letter-spacing: 0.12em; border-radius: 999px;
+    display: block; padding: 0.5em 0.8em; color: var(--ink); text-decoration: none;
+    font-size: 0.875em; letter-spacing: 0.12em; border-radius: 999px;
   }
   nav a:hover { background: var(--paper-2); }
 
   .theme {
     --track: rgb(29 37 49 / 0.06);
     --knob: rgb(29 37 49 / 0.09);
-    display: inline-flex; gap: 0.15rem; padding: 0.3rem;
+    display: inline-flex; gap: 0.15em; padding: 0.3em;
     background: var(--track); border-radius: 999px;
   }
   :global(html[data-theme="dark"]) .theme { --track: rgb(255 255 255 / 0.07); --knob: rgb(0 0 0 / 0.3); }
@@ -96,45 +108,50 @@ const nav = [
   }
   .theme button {
     display: grid; place-items: center;
-    width: 2.5rem; height: 2.5rem; padding: 0;
+    width: 2.5em; height: 2.5em; padding: 0;
     color: var(--ink-soft); background: none; border: 0; border-radius: 50%; cursor: pointer;
     transition: color 0.15s, background-color 0.15s;
   }
-  .theme button :global(svg) { width: 1.25rem; height: 1.25rem; stroke-width: 1.5; }
+  .theme button :global(svg) { width: 1.25em; height: 1.25em; stroke-width: 1.5; }
   .theme button:hover { color: var(--ink); }
   .theme button[aria-pressed="true"] { background: var(--knob); color: var(--ink); }
   .theme button[aria-pressed="true"] :global(svg) { stroke-width: 1.9; }
 
-  .lang {
+  .font, .lang {
     display: grid; place-items: center; flex: none;
-    width: 2.75rem; height: 2.75rem; margin-left: -0.75rem;
+    width: 2.75em; height: 2.75em; margin-left: -0.75em;
     border-radius: 50%; background: var(--track, rgb(29 37 49 / 0.06));
     color: var(--ink-soft); text-decoration: none;
-    font: 600 1rem/1 var(--serif);
+    font: 600 1em/1 var(--serif);
     border: 0; padding: 0; cursor: pointer;
   }
-  .lang:hover { color: var(--ink); }
-  :global(html[data-theme="dark"]) .lang { background: rgb(255 255 255 / 0.07); }
+  .font:hover, .lang:hover { color: var(--ink); }
+  /* 「字」本身的大小顯示目前的字級 */
+  .font span { font-size: 0.85em; transition: font-size 0.15s; }
+  :global(html[data-font="l"]) .font span { font-size: 1em; }
+  :global(html[data-font="xl"]) .font span { font-size: 1.15em; color: var(--ink); }
+  :global(html[data-theme="dark"]) .font, :global(html[data-theme="dark"]) .lang { background: rgb(255 255 255 / 0.07); }
   @media (prefers-color-scheme: dark) {
-    :global(html:not([data-theme="light"])) .lang { background: rgb(255 255 255 / 0.07); }
+    :global(html:not([data-theme="light"])) .font, :global(html:not([data-theme="light"])) .lang { background: rgb(255 255 255 / 0.07); }
   }
 
-  @media (max-width: 47.99rem) {
+  @media (max-width: 47.99em) {
     nav { display: none; }
-    .bar { gap: 0.9rem; }
-    .brand { gap: 0.6rem; }
-    .brand-name { font-size: 1.1rem; letter-spacing: 0.1em; }
-    .brand :global(.brand-logo) { width: 3.4rem; }
-    .theme { margin-left: auto; padding: 0.2rem; }
-    .theme button { width: 2.3rem; height: 2.3rem; }
-    .lang { width: 2.6rem; height: 2.6rem; margin-left: -0.35rem; }
+    .bar { gap: 0.9em; }
+    .brand { gap: 0.6em; }
+    .brand-name { font-size: 1.1em; letter-spacing: 0.1em; }
+    .brand :global(.brand-logo) { width: 3.4em; }
+    .theme { margin-left: auto; padding: 0.2em; }
+    .theme button { width: 2.3em; height: 2.3em; }
+    .font, .lang { width: 2.6em; height: 2.6em; margin-left: -0.35em; }
   }
-  @media (max-width: 22.5rem) {
-    .brand-name { font-size: 1rem; letter-spacing: 0.04em; }
-    .bar { gap: 0.6rem; }
-    .brand { gap: 0.45rem; }
-    .brand :global(.brand-logo) { width: 2.9rem; }
-    .theme button { width: 2.1rem; height: 2.1rem; }
-    .lang { width: 2.4rem; height: 2.4rem; }
+  @media (max-width: 22.5em) {
+    .brand-name { display: none; }
+    .brand-name { font-size: 1em; letter-spacing: 0.04em; }
+    .bar { gap: 0.6em; }
+    .brand { gap: 0.45em; }
+    .brand :global(.brand-logo) { width: 2.9em; }
+    .theme button { width: 2.1em; height: 2.1em; }
+    .font, .lang { width: 2.4em; height: 2.4em; }
   }
 </style>

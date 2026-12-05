@@ -62,6 +62,9 @@
 /* ── 基礎 ─────────────────────────────────────────── */
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; scroll-padding-top: 5rem; }
+/* 字體大小（給長輩看）：整個網站都用 rem，調整根字級就會等比例放大 */
+html[data-font="l"] { font-size: 112.5%; }
+html[data-font="xl"] { font-size: 125%; }
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 
 body {

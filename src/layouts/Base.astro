@@ -82,6 +82,8 @@ const schemas = [business, ...jsonld];
       try {
         var t = localStorage.getItem('theme');
         if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+        var f = localStorage.getItem('font');
+        if (f === 'l' || f === 'xl') document.documentElement.dataset.font = f;
         document.documentElement.dataset.mode = t || 'auto';
       } catch (e) {}
     </script>
