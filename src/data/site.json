@@ -1,7 +1,7 @@
 {
   "name": "易善堂",
   "tagline": "八字、文王卦、易經、風水地理",
-  "description": "易善堂堪輿命理，易老師親自諮詢：八字論命、文王卦占卜、易經解卦、陰陽宅風水、命名擇日、合婚安神。台灣與中國皆可線上諮詢，LINE、微信預約。",
+  "description": "易善堂易經堪輿命理，易老師親自諮詢：八字論命、文王卦占卜、易經解卦、陰陽宅風水、命名擇日、合婚安神。台灣與中國皆可線上諮詢，LINE、微信預約。",
   "area": [
     "台灣",
     "中國"
@@ -31,8 +31,8 @@
     "name": "Nerox",
     "url": "https://hankdragon.github.io/nerox/"
   },
-  "fullName": "易善堂堪輿命理",
-  "subtitle": "堪輿命理",
+  "fullName": "易善堂易經堪輿命理",
+  "subtitle": "易經堪輿命理",
   "teacher": "易老師",
   "privacy": {
     "retention": "諮詢結束後保留一年，期滿刪除",
