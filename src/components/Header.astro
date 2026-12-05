@@ -52,7 +52,7 @@ const nav = [
   const root = document.documentElement;
   const buttons = document.querySelectorAll<HTMLButtonElement>('[data-theme-set]');
   const metas = document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]');
-  const bar = { light: '#faf9f5', dark: '#262624' };
+  const bar = { light: '#ffffff', dark: '#1c1c1e' };
   metas.forEach((m) => (m.dataset.original = m.content));
 
   const apply = (mode: Mode, save = true) => {
@@ -101,14 +101,14 @@ const nav = [
 
   /* 外觀、字體大小、繁簡：合成同一條工具列 */
   .tools {
-    --track: rgb(20 20 19 / 0.05);
-    --knob: rgb(20 20 19 / 0.08);
+    --track: rgb(0 0 0 / 0.05);
+    --knob: rgb(0 0 0 / 0.08);
     display: inline-flex; align-items: center; gap: 0.15em; padding: 0.3em;
     background: var(--track); border-radius: 999px; flex: none;
   }
-  :global(html[data-theme="dark"]) .tools { --track: rgb(255 255 255 / 0.07); --knob: rgb(0 0 0 / 0.3); }
+  :global(html[data-theme="dark"]) .tools { --track: rgb(255 255 255 / 0.07); --knob: rgb(255 255 255 / 0.12); }
   @media (prefers-color-scheme: dark) {
-    :global(html:not([data-theme="light"])) .tools { --track: rgb(255 255 255 / 0.07); --knob: rgb(0 0 0 / 0.3); }
+    :global(html:not([data-theme="light"])) .tools { --track: rgb(255 255 255 / 0.07); --knob: rgb(255 255 255 / 0.12); }
   }
   .theme { display: inline-flex; gap: 0.15em; }
   .sep { width: 1px; height: 1.4em; margin-inline: 0.25em; background: var(--rule); }

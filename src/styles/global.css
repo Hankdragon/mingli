@@ -1,18 +1,18 @@
-/* ── 色彩：與 Claude 相同的配色（暖白／暖灰黑＋陶土橘） ───────── */
+/* ── 色彩：淺色為純白（同「脆」），深色為墨灰；銅色只用在品牌點綴 ───────── */
 :root {
-  --paper: #faf9f5;
-  --paper-2: #f0eee6;
-  --ink: #141413;
-  --ink-soft: #5e5d59;
-  --indigo: #a9502f;
-  --bronze: #a9502f;
-  --bronze-line: #d4b8a4;
-  --seal: #d97757;
+  --paper: #ffffff;
+  --paper-2: #f5f5f5;
+  --ink: #000000;
+  --ink-soft: #6b6b6b;
+  --indigo: #000000;
+  --bronze: #7d5f25;
+  --bronze-line: #c8b089;
+  --seal: #c8372d;
   --seal-ink: #ffffff;
-  --rule: rgb(20 20 19 / 0.12);
-  --focus: #c15f3c;
-  --accent: #b5532f;
-  --accent-hover: #a9502f;
+  --rule: rgb(0 0 0 / 0.15);
+  --focus: #0095f6;
+  --accent: #000000;
+  --accent-hover: #333333;
   --on-accent: #ffffff;
 
   --serif: "Noto Serif TC", "Source Han Serif TC", "Source Han Serif", "Songti TC", "STSong", "PMingLiU", serif;
@@ -31,39 +31,39 @@
 }
 
 :root[data-theme="dark"] {
-  --paper: #262624;
-  --paper-2: #30302e;
-  --ink: #f5f4ef;
-  --ink-soft: #a6a49b;
-  --indigo: #e08a6a;
-  --bronze: #e08a6a;
-  --bronze-line: #6e5a4c;
-  --seal: #d97757;
+  --paper: #1c1c1e;
+  --paper-2: #2c2c2e;
+  --ink: #ededed;
+  --ink-soft: #a0a0a5;
+  --indigo: #ededed;
+  --bronze: #c9a66b;
+  --bronze-line: #5e5240;
+  --seal: #e0483d;
   --seal-ink: #ffffff;
-  --rule: rgb(245 244 239 / 0.12);
-  --focus: #e08a6a;
-  --accent: #d97757;
-  --accent-hover: #e5937a;
-  --on-accent: #141413;
+  --rule: rgb(255 255 255 / 0.13);
+  --focus: #0a84ff;
+  --accent: #ededed;
+  --accent-hover: #d1d1d6;
+  --on-accent: #1c1c1e;
   color-scheme: dark;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --paper: #262624;
-    --paper-2: #30302e;
-    --ink: #f5f4ef;
-    --ink-soft: #a6a49b;
-    --indigo: #e08a6a;
-    --bronze: #e08a6a;
-    --bronze-line: #6e5a4c;
-    --seal: #d97757;
+    --paper: #1c1c1e;
+    --paper-2: #2c2c2e;
+    --ink: #ededed;
+    --ink-soft: #a0a0a5;
+    --indigo: #ededed;
+    --bronze: #c9a66b;
+    --bronze-line: #5e5240;
+    --seal: #e0483d;
     --seal-ink: #ffffff;
-    --rule: rgb(245 244 239 / 0.12);
-    --focus: #e08a6a;
-    --accent: #d97757;
-    --accent-hover: #e5937a;
-    --on-accent: #141413;
+    --rule: rgb(255 255 255 / 0.13);
+    --focus: #0a84ff;
+    --accent: #ededed;
+    --accent-hover: #d1d1d6;
+    --on-accent: #1c1c1e;
     color-scheme: dark;
   }
 }
