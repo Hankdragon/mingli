@@ -52,7 +52,7 @@ const nav = [
   const root = document.documentElement;
   const buttons = document.querySelectorAll<HTMLButtonElement>('[data-theme-set]');
   const metas = document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]');
-  const bar = { light: '#eceee8', dark: '#131a24' };
+  const bar = { light: '#faf9f5', dark: '#262624' };
   metas.forEach((m) => (m.dataset.original = m.content));
 
   const apply = (mode: Mode, save = true) => {
@@ -101,8 +101,8 @@ const nav = [
 
   /* 外觀、字體大小、繁簡：合成同一條工具列 */
   .tools {
-    --track: rgb(29 37 49 / 0.06);
-    --knob: rgb(29 37 49 / 0.09);
+    --track: rgb(20 20 19 / 0.05);
+    --knob: rgb(20 20 19 / 0.08);
     display: inline-flex; align-items: center; gap: 0.15em; padding: 0.3em;
     background: var(--track); border-radius: 999px; flex: none;
   }
