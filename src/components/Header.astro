@@ -30,6 +30,7 @@ const nav = [
       </ul>
     </nav>
 
+    <div class="tools">
     <div class="theme" role="group" aria-label="外觀">
       {modes.map((m) => (
         <button type="button" data-theme-set={m.value} aria-pressed={m.value === 'auto' ? 'true' : 'false'} title={m.hint}>
@@ -38,9 +39,11 @@ const nav = [
       ))}
     </div>
 
+    <span class="sep" aria-hidden="true"></span>
     <!-- 繁簡切換：對照表與程式由 scripts/zh-hans.mjs 在建置後加入 -->
     <button class="font" type="button" data-font-toggle title="調整字體大小" aria-label="調整字體大小"><span aria-hidden="true">字</span></button>
     <button class="lang" type="button" data-script-toggle lang="zh-Hans" title="切换为简体中文" aria-label="切换为简体中文">简</button>
+    </div>
   </div>
 </header>
 
@@ -96,44 +99,34 @@ const nav = [
   }
   nav a:hover { background: var(--paper-2); }
 
-  .theme {
+  /* 外觀、字體大小、繁簡：合成同一條工具列 */
+  .tools {
     --track: rgb(29 37 49 / 0.06);
     --knob: rgb(29 37 49 / 0.09);
-    display: inline-flex; gap: 0.15em; padding: 0.3em;
-    background: var(--track); border-radius: 999px;
+    display: inline-flex; align-items: center; gap: 0.15em; padding: 0.3em;
+    background: var(--track); border-radius: 999px; flex: none;
   }
-  :global(html[data-theme="dark"]) .theme { --track: rgb(255 255 255 / 0.07); --knob: rgb(0 0 0 / 0.3); }
+  :global(html[data-theme="dark"]) .tools { --track: rgb(255 255 255 / 0.07); --knob: rgb(0 0 0 / 0.3); }
   @media (prefers-color-scheme: dark) {
-    :global(html:not([data-theme="light"])) .theme { --track: rgb(255 255 255 / 0.07); --knob: rgb(0 0 0 / 0.3); }
+    :global(html:not([data-theme="light"])) .tools { --track: rgb(255 255 255 / 0.07); --knob: rgb(0 0 0 / 0.3); }
   }
-  .theme button {
-    display: grid; place-items: center;
+  .theme { display: inline-flex; gap: 0.15em; }
+  .sep { width: 1px; height: 1.4em; margin-inline: 0.25em; background: var(--rule); }
+  .tools button {
+    display: grid; place-items: center; flex: none;
     width: 2.5em; height: 2.5em; padding: 0;
     color: var(--ink-soft); background: none; border: 0; border-radius: 50%; cursor: pointer;
+    font: 600 1em/1 var(--serif);
     transition: color 0.15s, background-color 0.15s;
   }
-  .theme button :global(svg) { width: 1.25em; height: 1.25em; stroke-width: 1.5; }
-  .theme button:hover { color: var(--ink); }
+  .tools button :global(svg) { width: 1.25em; height: 1.25em; stroke-width: 1.5; }
+  .tools button:hover { color: var(--ink); }
   .theme button[aria-pressed="true"] { background: var(--knob); color: var(--ink); }
   .theme button[aria-pressed="true"] :global(svg) { stroke-width: 1.9; }
-
-  .font, .lang {
-    display: grid; place-items: center; flex: none;
-    width: 2.75em; height: 2.75em; margin-left: -0.75em;
-    border-radius: 50%; background: var(--track, rgb(29 37 49 / 0.06));
-    color: var(--ink-soft); text-decoration: none;
-    font: 600 1em/1 var(--serif);
-    border: 0; padding: 0; cursor: pointer;
-  }
-  .font:hover, .lang:hover { color: var(--ink); }
   /* 「字」本身的大小顯示目前的字級 */
   .font span { font-size: 0.85em; transition: font-size 0.15s; }
   :global(html[data-font="l"]) .font span { font-size: 1em; }
   :global(html[data-font="xl"]) .font span { font-size: 1.15em; color: var(--ink); }
-  :global(html[data-theme="dark"]) .font, :global(html[data-theme="dark"]) .lang { background: rgb(255 255 255 / 0.07); }
-  @media (prefers-color-scheme: dark) {
-    :global(html:not([data-theme="light"])) .font, :global(html:not([data-theme="light"])) .lang { background: rgb(255 255 255 / 0.07); }
-  }
 
   @media (max-width: 47.99em) {
     nav { display: none; }
@@ -141,9 +134,9 @@ const nav = [
     .brand { gap: 0.6em; }
     .brand-name { font-size: 1.1em; letter-spacing: 0.1em; }
     .brand :global(.brand-logo) { width: 3.4em; }
-    .theme { margin-left: auto; padding: 0.2em; }
-    .theme button { width: 2.3em; height: 2.3em; }
-    .font, .lang { width: 2.6em; height: 2.6em; margin-left: -0.35em; }
+    .tools { margin-left: auto; padding: 0.2em; gap: 0.05em; }
+    .tools button { width: 2.35em; height: 2.35em; }
+    .sep { margin-inline: 0.15em; }
   }
   @media (max-width: 22.5em) {
     .brand-name { display: none; }
@@ -151,7 +144,6 @@ const nav = [
     .bar { gap: 0.6em; }
     .brand { gap: 0.45em; }
     .brand :global(.brand-logo) { width: 2.9em; }
-    .theme button { width: 2.1em; height: 2.1em; }
-    .font, .lang { width: 2.4em; height: 2.4em; }
+    .tools button { width: 2.15em; height: 2.15em; }
   }
 </style>

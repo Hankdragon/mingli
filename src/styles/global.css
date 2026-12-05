@@ -127,5 +127,14 @@ a:hover { text-decoration-thickness: 2px; }
 .section { padding-block: clamp(3.5rem, 7vw, 5.5rem); }
 .section-head { display: grid; gap: 0.75rem; margin-bottom: clamp(2rem, 5vw, 3.5rem); max-width: 38rem; }
 .section-head p { color: var(--ink-soft); }
+/* 區塊標題前的「爻」記號：上一條陽爻、下一條陰爻，呼應易經 */
+.section-head h2 { display: flex; align-items: center; gap: 0.55em; }
+.section-head h2::before {
+  content: ''; flex: none; width: 0.9em; height: 0.56em;
+  background:
+    linear-gradient(var(--bronze), var(--bronze)) top / 100% 0.13em no-repeat,
+    linear-gradient(var(--bronze), var(--bronze)) bottom left / 40% 0.13em no-repeat,
+    linear-gradient(var(--bronze), var(--bronze)) bottom right / 40% 0.13em no-repeat;
+}
 
 
