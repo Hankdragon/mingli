@@ -52,7 +52,7 @@ const nav = [
   const root = document.documentElement;
   const buttons = document.querySelectorAll<HTMLButtonElement>('[data-theme-set]');
   const metas = document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]');
-  const bar = { light: '#ffffff', dark: '#1c1c1e' };
+  const bar = { light: '#ffffff', dark: '#202429' };
   metas.forEach((m) => (m.dataset.original = m.content));
 
   const apply = (mode: Mode, save = true) => {
