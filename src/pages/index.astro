@@ -120,13 +120,20 @@ const faqSchema = {
   .hero { padding-block: clamp(2rem, 6vw, 5rem) clamp(1.5rem, 5vw, 4rem); overflow: hidden; }
   .services { padding-top: clamp(2.5rem, 4vw, 3rem); }
   .hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(2rem, 5vw, 4rem); align-items: center; }
-  .title { font-size: var(--step-4); line-height: 1.2; letter-spacing: 0.2em; font-weight: 700; }
+  .title { font-size: clamp(2.6rem, 1.4rem + 4.6vw, 5.25rem); line-height: 1.15; letter-spacing: 0.2em; font-weight: 700; }
+  /* 標題與介紹之間的銅色細線 */
+  .title::after { content: ''; display: block; width: 2.5rem; height: 1px; margin-top: 1.25rem; background: var(--bronze-line); }
   .title .sub { display: block; margin-top: 0.5rem; font-size: 0.42em; letter-spacing: 0.45em; color: var(--bronze); font-weight: 600; }
   .intro { display: grid; gap: 1.1rem; max-width: 28rem; }
   .lead { font-size: var(--step-1); line-height: 1.75; }
   .mode { color: var(--ink-soft); font-size: var(--step--1); letter-spacing: 0.1em; }
   .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 0.5rem; }
-  .hero-art { max-width: 32rem; justify-self: end; width: 100%; }
+  .hero-art { max-width: 32rem; justify-self: end; width: 100%; position: relative; isolation: isolate; }
+  /* 羅盤後面一圈淡淡的光暈，讓它從背景浮出來 */
+  .hero-art::before {
+    content: ''; position: absolute; inset: -9%; z-index: -1; border-radius: 50%;
+    background: radial-gradient(closest-side, var(--paper-2) 62%, transparent);
+  }
 
   /* 手機、平板：文字先出現，羅盤縮小放在後面 */
   @media (max-width: 59.99rem) {
@@ -159,7 +166,7 @@ const faqSchema = {
   .svc h3 a:hover { color: var(--indigo); text-decoration: underline; text-decoration-thickness: 1px; }
   .facts { display: flex; flex-wrap: wrap; gap: 0.4rem 1.75rem; margin: 0.4rem 0 0; font-size: var(--step--1); }
   .facts div { display: flex; gap: 0.5rem; }
-  .facts dt { color: var(--ink-soft); }
+  .facts dt { color: var(--bronze); }
   .facts dd { margin: 0; }
 
   /* 電腦：兩欄排列，不留半邊空白 */
@@ -167,6 +174,14 @@ const faqSchema = {
     .svc-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(2rem, 4vw, 4rem); border-top: 0; }
     .svc { grid-template-columns: 5rem minmax(0, 1fr); border-bottom: 0; border-top: 1px solid var(--rule); }
     .glyph { font-size: 3.25rem; }
+    /* 滑鼠移上去：淡淡的底色 */
+    .svc {
+      padding-inline: 1rem; margin-inline: -1rem; border-radius: 6px; border-top: 0;
+      /* 分隔線畫在內距裡面，和文字對齊 */
+      background: linear-gradient(var(--rule), var(--rule)) top center / calc(100% - 2rem) 1px no-repeat;
+      transition: background-color 0.2s;
+    }
+    .svc:hover { background-color: var(--paper-2); }
   }
   .more { justify-self: start; font-size: var(--step--1); letter-spacing: 0.08em; margin-top: 0.2rem; }
 
@@ -184,13 +199,13 @@ const faqSchema = {
   .process { background: var(--paper-2); }
   .steps { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2rem; counter-reset: step; }
   .steps li { counter-increment: step; display: grid; gap: 0.6rem; align-content: start; padding-top: 1.25rem; border-top: 2px solid var(--ink); }
-  .steps li::before { content: counter(step, cjk-ideographic); font: 600 var(--step--1)/1 var(--serif); color: var(--bronze); letter-spacing: 0.1em; }
+  .steps li::before { content: counter(step, cjk-ideographic); font: 600 var(--step-2)/1 var(--serif); color: var(--bronze); margin-bottom: 0.2rem; }
   .steps p { color: var(--ink-soft); }
   @media (max-width: 59.99rem) { .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (max-width: 29.99rem) {
     .steps { grid-template-columns: 1fr; gap: 1.5rem; }
     .steps li { grid-template-columns: 2rem minmax(0, 1fr); column-gap: 0.75rem; row-gap: 0.3rem; padding-top: 1rem; border-top-width: 1px; }
-    .steps li::before { grid-row: 1 / span 2; font-size: var(--step-1); line-height: 1.5; }
+    .steps li::before { grid-row: 1 / span 2; font-size: var(--step-2); line-height: 1.2; margin-bottom: 0; }
   }
 
   /* FAQ */
