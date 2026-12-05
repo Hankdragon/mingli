@@ -1,16 +1,19 @@
-/* ── 色彩：宣紙灰、墨、靛青、銅、朱印 ─────────────────── */
+/* ── 色彩：與 Claude 相同的配色（暖白／暖灰黑＋陶土橘） ───────── */
 :root {
-  --paper: #eceee8;
-  --paper-2: #e1e5dc;
-  --ink: #1d2531;
-  --ink-soft: #4a5361;
-  --indigo: #284a6e;
-  --bronze: #7d5f25;
-  --bronze-line: #b39257;
-  --seal: #a8352a;
-  --seal-ink: #fbf6ee;
-  --rule: rgb(29 37 49 / 0.16);
-  --focus: #284a6e;
+  --paper: #faf9f5;
+  --paper-2: #f0eee6;
+  --ink: #141413;
+  --ink-soft: #5e5d59;
+  --indigo: #a9502f;
+  --bronze: #a9502f;
+  --bronze-line: #d4b8a4;
+  --seal: #d97757;
+  --seal-ink: #ffffff;
+  --rule: rgb(20 20 19 / 0.12);
+  --focus: #c15f3c;
+  --accent: #b5532f;
+  --accent-hover: #a9502f;
+  --on-accent: #ffffff;
 
   --serif: "Noto Serif TC", "Source Han Serif TC", "Source Han Serif", "Songti TC", "STSong", "PMingLiU", serif;
   --sans: system-ui, -apple-system, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
@@ -28,33 +31,39 @@
 }
 
 :root[data-theme="dark"] {
-  --paper: #131a24;
-  --paper-2: #1a2330;
-  --ink: #e5e2d8;
-  --ink-soft: #a7aeb8;
-  --indigo: #9dbbdc;
-  --bronze: #d2b071;
-  --bronze-line: #8c7240;
-  --seal: #b8473a;
-  --seal-ink: #fbf3e8;
-  --rule: rgb(229 226 216 / 0.14);
-  --focus: #9dbbdc;
+  --paper: #262624;
+  --paper-2: #30302e;
+  --ink: #f5f4ef;
+  --ink-soft: #a6a49b;
+  --indigo: #e08a6a;
+  --bronze: #e08a6a;
+  --bronze-line: #6e5a4c;
+  --seal: #d97757;
+  --seal-ink: #ffffff;
+  --rule: rgb(245 244 239 / 0.12);
+  --focus: #e08a6a;
+  --accent: #d97757;
+  --accent-hover: #e5937a;
+  --on-accent: #141413;
   color-scheme: dark;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --paper: #131a24;
-    --paper-2: #1a2330;
-    --ink: #e5e2d8;
-    --ink-soft: #a7aeb8;
-    --indigo: #9dbbdc;
-    --bronze: #d2b071;
-    --bronze-line: #8c7240;
-    --seal: #b8473a;
-    --seal-ink: #fbf3e8;
-    --rule: rgb(229 226 216 / 0.14);
-    --focus: #9dbbdc;
+    --paper: #262624;
+    --paper-2: #30302e;
+    --ink: #f5f4ef;
+    --ink-soft: #a6a49b;
+    --indigo: #e08a6a;
+    --bronze: #e08a6a;
+    --bronze-line: #6e5a4c;
+    --seal: #d97757;
+    --seal-ink: #ffffff;
+    --rule: rgb(245 244 239 / 0.12);
+    --focus: #e08a6a;
+    --accent: #d97757;
+    --accent-hover: #e5937a;
+    --on-accent: #141413;
     color-scheme: dark;
   }
 }
@@ -117,9 +126,8 @@ a:hover { text-decoration-thickness: 2px; }
   cursor: pointer;
 }
 .btn svg { width: 1.25rem; height: 1.25rem; flex: none; }
-.btn-primary { background: var(--ink); color: var(--paper); }
-.btn-primary:hover { background: var(--indigo); color: var(--paper); }
-:root[data-theme="dark"] .btn-primary:hover { color: #131a24; }
+.btn-primary { background: var(--accent); color: var(--on-accent); }
+.btn-primary:hover { background: var(--accent-hover); color: var(--on-accent); }
 .btn-ghost { color: var(--ink); border-color: var(--rule); background: transparent; }
 .btn-ghost:hover { border-color: var(--ink); }
 
