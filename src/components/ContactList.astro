@@ -4,7 +4,7 @@ import { contacts } from '../lib/contacts';
 ---
 <ul class="contacts">
   {contacts.map((c) => (
-    <li>
+    <li data-reveal>
       <a href={c.href} {...(c.external ? { target: '_blank', rel: 'noopener' } : {})}>
         <span class="ic"><Icon name={c.key} /></span>
         <span class="txt">

@@ -82,6 +82,7 @@ const schemas = [business, ...jsonld];
       try {
         var t = localStorage.getItem('theme');
         if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+        document.documentElement.classList.add('js');
         var f = localStorage.getItem('font');
         if (f === 'l' || f === 'xl') document.documentElement.dataset.font = f;
         document.documentElement.dataset.mode = t || 'auto';
@@ -96,5 +97,18 @@ const schemas = [business, ...jsonld];
       <slot />
     </main>
     <Footer showContacts={footerContacts} heroCta={heroCta} />
+    <script>
+      // 捲動到畫面時才浮現（data-reveal）；不支援或使用者關閉動態效果時直接顯示
+      const els = document.querySelectorAll<HTMLElement>('[data-reveal]');
+      const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (reduce || !('IntersectionObserver' in window)) {
+        els.forEach((el) => el.classList.add('in'));
+      } else {
+        const io = new IntersectionObserver((entries) => {
+          for (const e of entries) if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+        }, { rootMargin: '0px 0px -4% 0px', threshold: 0 });
+        els.forEach((el) => io.observe(el));
+      }
+    </script>
   </body>
 </html>

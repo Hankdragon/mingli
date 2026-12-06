@@ -35,6 +35,7 @@ npm run dev
 - `/services/bazi/`、`/services/liuyao/`、`/services/yijing/`、`/services/fengshui/` 各服務介紹
 - `/contact/` 預約與聯絡
 - 繁體／簡體：同一個網址，按「简」就地切換並記住選擇。只要維護繁體內容，建置時 `scripts/zh-hans.mjs` 會自動產生對照表（OpenCC 轉換，含詞彙轉換）
+- 動態效果：首頁文字依序淡入、羅盤緩慢轉動、捲動時內容浮現（標記 `data-reveal`）、滑鼠互動；手機開「減少動態效果」時全部關閉
 - 字體大小：右上角「字」按鈕，標準 → 大（112.5%）→ 特大（125%），會記住選擇；頁首固定大小不跟著放大
 - 淺色／深色／跟隨系統三種外觀，手機版底部有固定的預約按鈕
 - SEO：sitemap、robots.txt、Open Graph、結構化資料（ProfessionalService、FAQPage、BreadcrumbList）
