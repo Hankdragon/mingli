@@ -47,13 +47,13 @@ const faqSchema = {
 
   <section id="services" class="section services">
     <div class="wrap">
-      <div class="section-head">
+      <div class="section-head" data-reveal>
         <h2>服務項目</h2>
         <p>知命、問事、安居，各有適合的方法。不確定該選哪一項，直接描述你的狀況，我們會幫你判斷。</p>
       </div>
       <ul class="svc-list">
         {services.map((s) => (
-          <li class="svc">
+          <li class="svc" data-reveal>
             <span class="glyph" aria-hidden="true">{s.glyph}</span>
             <div class="svc-body">
               <h3><a href={u(`/services/${s.slug}/`)}>{s.name}</a></h3>
@@ -73,13 +73,13 @@ const faqSchema = {
 
   <section id="process" class="section process">
     <div class="wrap">
-      <div class="section-head">
+      <div class="section-head" data-reveal>
         <h2>預約流程</h2>
         <p>全程採預約制，從聯絡到諮詢大約三到七天。</p>
       </div>
       <ol class="steps">
         {steps.map((s) => (
-          <li><h3>{s.title}</h3><p>{s.text}</p></li>
+          <li data-reveal><h3>{s.title}</h3><p>{s.text}</p></li>
         ))}
       </ol>
     </div>
@@ -87,13 +87,13 @@ const faqSchema = {
 
   <section id="faq" class="section faq">
     <div class="wrap faq-grid">
-      <div class="section-head">
+      <div class="section-head" data-reveal>
         <h2>常見問題</h2>
         <p>沒找到答案的問題，歡迎直接傳訊息。</p>
       </div>
       <div class="qa">
         {faq.map((f) => (
-          <details>
+          <details data-reveal>
             <summary>{f.q}</summary>
             <p>{f.a}</p>
           </details>
@@ -104,7 +104,7 @@ const faqSchema = {
 
   <section id="contact" class="section contact">
     <div class="wrap contact-grid">
-      <div class="section-head">
+      <div class="section-head" data-reveal>
         <h2>預約與聯絡</h2>
         <p>{site.booking.note}</p>
         <p class="meta"><Icon name="clock" /> {site.hours}</p>
@@ -126,6 +126,16 @@ const faqSchema = {
   .title .sub { display: block; margin-top: 0.5rem; font-size: 0.42em; letter-spacing: 0.45em; color: var(--bronze); font-weight: 600; }
   .intro { display: grid; gap: 1.1rem; max-width: 28rem; }
   .lead { font-size: var(--step-1); line-height: 1.75; }
+  /* 開頭文字依序淡入 */
+  @media (prefers-reduced-motion: no-preference) {
+    .intro > * { animation: rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+    .intro > :nth-child(2) { animation-delay: 0.15s; }
+    .intro > :nth-child(3) { animation-delay: 0.3s; }
+    .intro > :nth-child(4) { animation-delay: 0.45s; }
+    .glyph { transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1), background-color 0.3s; }
+    .svc:hover .glyph { transform: rotate(-12deg) scale(1.06); }
+  }
+  @keyframes rise { from { opacity: 0; transform: translateY(0.9rem); } to { opacity: 1; transform: none; } }
   .mode { color: var(--ink-soft); font-size: var(--step--1); letter-spacing: 0.1em; }
   .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 0.5rem; }
   .hero-art { max-width: 32rem; justify-self: end; width: 100%; position: relative; isolation: isolate; }

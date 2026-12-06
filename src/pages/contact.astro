@@ -28,12 +28,12 @@ const checklist = [
       </section>
 
       <div class="side">
-        <section class="box">
+        <section class="box" data-reveal>
           <h2>預約時請告訴我們</h2>
           <ul>{checklist.map((x) => <li>{x}</li>)}</ul>
           <p class="privacy">你提供的資料只用於這次諮詢，詳見<a href={u('/privacy/')}>隱私權與個資告知</a>。</p>
         </section>
-        <section class="box">
+        <section class="box" data-reveal>
           <h2>服務時間與地點</h2>
           <p class="meta"><Icon name="clock" /> {site.hours}</p>
           <p class="meta"><Icon name="pin" /> {site.serviceMode}</p>

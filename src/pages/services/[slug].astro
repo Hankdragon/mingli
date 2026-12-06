@@ -36,28 +36,28 @@ const crumbs = {
       </div>
     </header>
 
-    <dl class="facts">
+    <dl class="facts" data-reveal>
       <div><dt>形式</dt><dd>{s.format}</dd></div>
       <div><dt>時間</dt><dd>{s.duration}</dd></div>
       <div><dt>費用</dt><dd>{s.price}</dd></div>
     </dl>
 
     <div class="cols">
-      <section>
+      <section data-reveal>
         <h2>適合這些時候</h2>
         <ul>{s.fit.map((x) => <li>{x}</li>)}</ul>
       </section>
-      <section>
+      <section data-reveal>
         <h2>會看哪些內容</h2>
         <ul>{s.covers.map((x) => <li>{x}</li>)}</ul>
       </section>
-      <section>
+      <section data-reveal>
         <h2>預約時請準備</h2>
         <ul>{s.prepare.map((x) => <li>{x}</li>)}</ul>
       </section>
     </div>
 
-    <aside class="cta" aria-label="預約">
+    <aside class="cta" aria-label="預約" data-reveal>
       <div>
         <h2>預約{s.name}</h2>
         <p>{site.booking.note}</p>
@@ -72,7 +72,7 @@ const crumbs = {
       </div>
     </aside>
 
-    <nav class="others" aria-label="其他服務">
+    <nav class="others" aria-label="其他服務" data-reveal>
       <h2>其他服務</h2>
       <ul>
         {others.map((o) => (
