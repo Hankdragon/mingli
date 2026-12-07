@@ -339,6 +339,20 @@ def paint(name, W, H, S, horizon, peaks, back, spit, bamboo, branch, pavilion, t
     save('cloud-a', ink_clouds(11, bands(5, 4, horizon + lake * 0.55, H * 0.98, lake * 0.1, lake * 0.17), 0.85))
     save('cloud-b', ink_clouds(23, bands(9, 4, horizon + lake * 0.3, horizon + lake * 0.62, lake * 0.04, lake * 0.08), 0.7))
 
+    # ---------- 籠罩湖面的霧：貼著水面一層層橫向的白霧，遠處（水平線一帶）最濃 ----------
+    lt_ = np.clip((ys - horizon) / lake, -1, 1)
+    haze = 0.18 + 0.22 * fbm(260, 60, 4)  # 整片薄霧
+    haze = haze * smooth(-0.15, 0.05, lt_)  # 從水平線往下
+    rs_h = np.random.default_rng(31)
+    for band_t in (0.03, 0.17, 0.33, 0.5, 0.68, 0.86):
+        thick = (0.035 + 0.06 * band_t) * rs_h.uniform(0.8, 1.3)
+        y_c = band_t + rs_h.uniform(-0.03, 0.03)
+        breakup = smooth(0.35, 0.7, fbm(rs_h.uniform(220, 380), 10 + 30 * band_t, 4))  # 霧帶斷斷續續
+        band = np.exp(-((lt_ - y_c) / thick) ** 2) * breakup * (0.95 - 0.35 * band_t)
+        haze = haze + band * (1 - haze)
+    haze = haze * (1 - 0.6 * smooth(0.92, 1.0, ys / H))
+    save('haze', np.clip(gaussian_filter(haze, 1.5 * S), 0, 1))
+
     # ---------- 竹子 ----------
     def bamboo_layer(stalks, scale):
         cv = np.zeros((PH, PW), np.float32)
