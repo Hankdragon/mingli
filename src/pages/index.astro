@@ -149,10 +149,10 @@ const faqSchema = {
 </Base>
 
 <style>
-  /* 開頭區先停在畫面上，往下捲的這段距離（75% 畫面高）用來讓雲霧散開，散盡後才接著往下 */
+  /* 開頭區先停在畫面上，往下捲的這段距離（1.3 個畫面高）用來讓雲霧慢慢散開，散盡後才接著往下 */
   @media (prefers-reduced-motion: no-preference) {
     /* 停住的距離要用一個空白元素撐出來（sticky 只在父元素的內容範圍內停住，padding 不算） */
-    :global(html.js) .pin-space { height: 75svh; }
+    :global(html.js) .pin-space { height: 130svh; }
     /* 頂端選單高 68–69px，停住的位置緊貼在選單下面 */
     :global(html.js) .hero { position: sticky; top: 68px; }
   }

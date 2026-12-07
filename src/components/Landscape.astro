@@ -128,9 +128,10 @@ const scenes = (['wide', 'tall'] as const).map((key) => ({ key, sc: SCENES[key] 
         for (const f of fogs) {
           // 近的霧（speed 1）先散、散得遠；遠的霧（speed 0.55）慢一點。散開時往兩側飄、微微上升、變大、變淡
           const sp = Number(f.dataset.speed) || 1;
-          const go = Math.min(step / (0.6 + 0.3 * (1 - sp)), 1);
-          const e = 1 - Math.pow(1 - go, 2); // 先快後慢，比較自然
-          const op = Math.min(1, Math.max(0, 1 - Math.pow(go, 1.6)));
+          // 慢慢散：近的霧捲到 85% 才散完，遠的到 95%；一開始動得慢、中段加快、最後放慢
+          const go = Math.min(step / (0.85 + 0.1 * (1 - sp) / 0.45), 1);
+          const e = go * go * (3 - 2 * go);
+          const op = Math.min(1, Math.max(0, 1 - Math.pow(go, 2.2)));
           f.style.translate = `${(Number(f.dataset.fog) * e * 80 * sp).toFixed(2)}% ${(-e * 6 * sp).toFixed(2)}%`;
           f.style.scale = (1 + e * 0.12 * sp).toFixed(3);
           f.style.opacity = op.toFixed(3);
