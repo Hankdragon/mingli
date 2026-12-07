@@ -43,7 +43,6 @@ const faqSchema = {
         </div>
       </div>
     </div>
-    <p class="hero-clock" aria-hidden="true" data-clock></p>
     <a class="scroll-hint" href="#services" aria-label="往下看服務項目">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
     </a>
@@ -117,28 +116,10 @@ const faqSchema = {
       <ContactList />
     </div>
   </section>
-  <script>
-    // 開頭區左下角：台北現在的時辰。一個時辰兩小時，分「初」「正」兩個小時，每小時再分四刻（每刻十五分）
-    const clock = document.querySelector<HTMLElement>('[data-clock]');
-    if (clock) {
-      const fmt = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Taipei', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' });
-      const branches = '子丑寅卯辰巳午未申酉戌亥';
-      const quarters = ['初刻', '一刻', '二刻', '三刻'];
-      const tick = () => {
-        const p = Object.fromEntries(fmt.formatToParts(new Date()).map((x) => [x.type, x.value]));
-        const h = Number(p.hour);
-        const m = Number(p.minute);
-        const shichen = branches[Math.floor(((h + 1) % 24) / 2)] + (h % 2 ? '初' : '正') + quarters[Math.floor(m / 15)];
-        clock.textContent = `${shichen}　${p.hour}:${p.minute}:${p.second}　台北`;
-      };
-      tick();
-      setInterval(tick, 1000);
-    }
-  </script>
 </Base>
 
 <style>
-  /* Hero：整個畫面是一幅水墨湖景，標題寫在湖面上方，羅盤像月亮掛在天上，左下角是現在的時辰 */
+  /* Hero：整個畫面是一幅水墨湖景，標題寫在湖面上方，羅盤像月亮掛在天上 */
   .hero {
     --wash: #f4f2ef;
     position: relative; isolation: isolate; overflow: hidden;
@@ -184,12 +165,6 @@ const faqSchema = {
     background: radial-gradient(closest-side, var(--paper-2) 50%, transparent);
   }
 
-  /* 左下角：現在的時辰（台北時間） */
-  .hero-clock {
-    position: absolute; z-index: 2; left: clamp(1rem, 3vw, 2rem); bottom: clamp(0.9rem, 3svh, 1.75rem);
-    font-size: 0.8125rem; letter-spacing: 0.18em; color: var(--ink-soft);
-    font-variant-numeric: tabular-nums; white-space: nowrap;
-  }
   /* 右下角：往下捲的提示 */
   .scroll-hint {
     position: absolute; z-index: 2; right: clamp(0.5rem, 3vw, 1.75rem); bottom: clamp(0.4rem, 2.4svh, 1.4rem);
@@ -201,7 +176,7 @@ const faqSchema = {
     /* 開場：標題像毛筆寫字一樣由左往右現出，其他文字隨後淡入 */
     :global(html.js) .title-name { animation: write 1.3s 0.1s cubic-bezier(0.5, 0, 0.3, 1) backwards; }
     :global(html.js) .intro > *:not(.title), :global(html.js) .title .sub, :global(html.js) .title::after,
-    :global(html.js) .hero-moon, :global(html.js) .hero-clock, :global(html.js) .scroll-hint { animation: rise 1s 1.3s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
+    :global(html.js) .hero-moon, :global(html.js) .scroll-hint { animation: rise 1s 1.3s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
     :global(html.js) .intro > .actions { animation-delay: 1.5s; }
     :global(html.js) .hero-moon { animation-name: fade; animation-delay: 1.9s; animation-duration: 1.6s; }
     .scroll-hint svg { animation: hint 2.4s 3s ease-in-out infinite; }
