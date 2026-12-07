@@ -82,8 +82,8 @@ const nav = [
   .site-header {
     font-size: 16px;
     position: sticky; top: 0; z-index: 20;
-    background: color-mix(in srgb, var(--paper) 88%, transparent);
-    backdrop-filter: blur(10px);
+    /* 實色底，不用毛玻璃：毛玻璃在手機上每捲一下都要重新模糊底下的畫面，會卡 */
+    background: var(--paper);
     border-bottom: 1px solid var(--rule);
   }
   .bar { display: flex; align-items: center; gap: 1.5em; min-height: 4.25em; }

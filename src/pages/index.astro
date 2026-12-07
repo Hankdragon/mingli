@@ -159,7 +159,7 @@ const faqSchema = {
 
   /* Hero：整個畫面是一幅水墨湖景，標題寫在湖面上方，羅盤像月亮掛在天上 */
   .hero {
-    --wash: #f4f2ef; --p: 0;
+    --wash: #f4f2ef;
     position: relative; isolation: isolate; overflow: hidden;
     /* 扣掉頂端選單（固定 16px 基準，約 69px），剛好一個畫面 */
     min-height: calc(100svh - 69px);
@@ -213,7 +213,6 @@ const faqSchema = {
     display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 50%; color: var(--ink);
   }
   .scroll-hint svg { width: 1.5rem; height: 1.5rem; }
-  .scroll-hint { opacity: clamp(0, 1 - var(--p) * 2, 1); }
 
   @media (prefers-reduced-motion: no-preference) {
     /* 開場：標題像毛筆寫字一樣由左往右現出，其他文字隨後淡入 */

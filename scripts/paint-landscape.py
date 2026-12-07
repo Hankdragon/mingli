@@ -3,8 +3,8 @@
     python3 scripts/paint-landscape.py
 
 畫兩種構圖：wide（電腦，1440 × 810）和 tall（手機直拿，900 × 1600）。
-每張都是「只有濃淡」的墨色遮罩（黑色＋alpha），輸出到 src/assets/landscape/<構圖>-<圖層>.webp；
-網頁用 CSS mask 填上墨色、葉色或紙色，所以淺色、深色模式共用同一組圖。
+每張都是「只有濃淡」的墨色遮罩（黑色＋alpha），輸出到 scripts/landscape-masks/<構圖>-<圖層>.webp；
+再由 scripts/bake-landscape.py 依淺色、深色分別上色、合併成網頁用的圖。
 
 筆觸的畫法：
 - 竹竿一節一筆：兩側濃、中間淡，起筆收筆處較濃，帶飛白（乾筆拖出的白絲）；節上一道濃墨橫點。
@@ -19,7 +19,8 @@ import numpy as np
 from PIL import Image, ImageDraw
 from scipy.ndimage import gaussian_filter, map_coordinates
 
-OUT = Path(__file__).resolve().parent.parent / 'src' / 'assets' / 'landscape'
+# 遮罩是畫的原稿，放在 scripts/landscape-masks；網頁用的是 bake-landscape.py 上好色的圖
+OUT = Path(__file__).resolve().parent / 'landscape-masks'
 
 SCENES = {
     'wide': dict(
