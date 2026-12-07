@@ -1,14 +1,15 @@
-"""畫湖上翻湧的雲霧（只在改畫面時手動執行，不在建置流程裡）。
+"""畫湖上的煙霧（只在改畫面時手動執行，不在建置流程裡）。
 
     python3 scripts/paint-clouds.py && python3 scripts/bake-landscape.py
 
-像一團團從湖面升起的水墨雲：每一朵雲由大雲團堆底，上面再長出一層層較小的雲頭（像花椰菜），
-後畫的雲頭蓋在前面的上面，所以雲頭頂端淡（透光、近白）、雲頭之間的凹處深，看起來有體積；
-雲腳化進湖面的白霧裡，雲的邊緣再用細碎的雜訊磨毛。
+像水墨畫裡的煙嵐：半透明、一層疊一層的灰色煙霧，上緣淡而捲、下緣化開，裡面有濃淡流動的紋理。
+霧帶左右交錯：一條從左邊伸進來、下一條從右邊伸進來，由遠（細、淡、靠近遠山）到近（寬、濃、靠近畫面下方）。
+往下捲時，左邊的霧往左、右邊的霧往右散開，近處的散得快、遠處的散得慢。
 
-輸出兩張遮罩到 scripts/landscape-masks/：
-- <構圖>-cloud-A：雲的濃淡（蓋住多少）
-- <構圖>-cloud-L：雲的明暗（0 = 濃墨、1 = 紙白）
+輸出到 scripts/landscape-masks/：每一組霧兩張遮罩
+- <構圖>-fog-<組>-A：濃淡（蓋住多少）
+- <構圖>-fog-<組>-L：明暗（0 = 濃墨、1 = 紙白）
+組：lf（左、遠）、ln（左、近）、rf（右、遠）、rn（右、近）
 """
 from pathlib import Path
 
@@ -18,26 +19,20 @@ from scipy.ndimage import gaussian_filter, map_coordinates
 
 OUT = Path(__file__).resolve().parent / 'landscape-masks'
 
-# 每一朵雲：中心 x、雲腳 y、寬、高（畫面座標）。
-# 均勻散在整幅畫上：遠山山腳一排小雲，往下每一排越來越大，左右交錯，雲與雲之間留出湖面。
+# 霧帶：(組, 中心 y, 厚度, 伸到畫面的哪裡 0–1, 濃度)。左邊的霧從左緣伸到這個比例，右邊的從右緣伸到這個比例
 SCENES = {
-    'wide': dict(W=1440, H=810, S=1.5, clouds=[
-        (170, 335, 230, 90), (560, 330, 200, 80), (930, 338, 240, 95), (1330, 332, 200, 80),   # 遠山山腳
-        (360, 470, 280, 150), (780, 478, 260, 140), (1080, 465, 200, 110),                     # 湖心
-        (120, 620, 320, 200), (560, 628, 300, 190), (950, 615, 300, 180), (1380, 625, 300, 190),  # 近處
-        (330, 790, 360, 230), (790, 800, 340, 220), (1190, 795, 340, 220),                     # 最前面（雲腳在畫面外）
+    'wide': dict(W=1440, H=810, S=1.2, horizon=330, bands=[
+        ('lf', 380, 80, 0.55, 0.7), ('rf', 460, 120, 0.52, 0.8), ('lf', 560, 160, 0.62, 0.88),
+        ('rf', 650, 180, 0.6, 0.9), ('ln', 740, 220, 0.68, 0.95), ('rn', 820, 240, 0.66, 1.0),
     ]),
-    'tall': dict(W=900, H=1600, S=1.2, clouds=[
-        (140, 482, 240, 100), (560, 478, 260, 110),                 # 遠山山腳
-        (300, 800, 320, 220), (860, 860, 220, 150),                 # 湖心（避開水榭）
-        (110, 1090, 340, 280), (620, 1110, 360, 300),               # 中段
-        (370, 1390, 400, 340), (880, 1380, 340, 300),               # 近處
-        (90, 1640, 420, 360), (620, 1650, 440, 380),                # 最前面（雲腳在畫面外）
+    'tall': dict(W=900, H=1600, S=1.0, horizon=470, bands=[
+        ('lf', 540, 110, 0.62, 0.7), ('rf', 740, 190, 0.58, 0.8), ('lf', 960, 240, 0.7, 0.88),
+        ('rf', 1180, 280, 0.68, 0.92), ('ln', 1400, 320, 0.78, 0.95), ('rn', 1600, 340, 0.75, 1.0),
     ]),
 }
 
 
-def paint(name, W, H, S, clouds):
+def paint(name, W, H, S, horizon, bands):
     PW, PH = int(W * S), int(H * S)
     rng = np.random.default_rng(42)
     ys, xs = np.mgrid[0:PH, 0:PW].astype(np.float32) / S
@@ -52,93 +47,54 @@ def paint(name, W, H, S, clouds):
             cx, cy = cx / 2, cy / 2
         return total / norm
 
+    def warp(field, ax, ay):
+        return map_coordinates(field, [np.clip(ys + ay, 0, H - 1) * S, np.clip(xs + ax, 0, W - 1) * S], order=1)
+
     def smooth(a, b, v):
         t = np.clip((v - a) / (b - a), 0, 1)
         return t * t * (3 - 2 * t)
 
-    edge_big = fbm(40, 40, 3)    # 雲頭輪廓的大起伏
-    edge_mid = fbm(18, 18, 3)
-    edge_fine = fbm(9, 9, 3)     # 輪廓磨毛
-    tone_n = fbm(30, 24, 3)      # 雲裡的濃淡斑駁
+    # 煙的紋理：雜訊扭兩次，像墨在水裡化開的流動感
+    base = fbm(120, 105, 6)  # 接近等比例，煙團往上翻湧而不是一條條橫紋
+    q1x, q1y = (fbm(220, 140, 4) - 0.5) * 140, (fbm(200, 120, 4) - 0.5) * 70
+    r1 = warp(base, q1x, q1y)
+    q2x, q2y = (fbm(90, 60, 4) - 0.5) * 60, (fbm(80, 55, 4) - 0.5) * 30
+    smoke = warp(r1, q2x, q2y)
+    smoke = (smoke - smoke.min()) / (smoke.max() - smoke.min())
+    edge = fbm(60, 40, 4)        # 霧帶上緣的起伏
+    tone = fbm(70, 50, 4)        # 霧裡的濃淡
+    fine = fbm(12, 9, 3)
 
-    A = np.zeros((PH, PW), np.float32)
-    L = np.ones((PH, PW), np.float32)
-
-    def puff(cx, cy, r, dark, light, alpha):
-        """一個雲頭：圓形、邊緣扭曲磨毛；上半淡、下半深"""
-        # 範圍要夠大：邊緣被雜訊推出去時才不會被切出一條直線
-        x0, x1 = max(0, int((cx - r * 2) * S)), min(PW, int((cx + r * 2) * S))
-        y0, y1 = max(0, int((cy - r * 2) * S)), min(PH, int((cy + r * 2) * S))
-        if x1 <= x0 or y1 <= y0:
-            return
-        gx, gy = xs[y0:y1, x0:x1], ys[y0:y1, x0:x1]
-        dx, dy = (gx - cx) / r, (gy - cy) / r
-        d = (np.sqrt(dx * dx + dy * dy) + (edge_big[y0:y1, x0:x1] - 0.5) * 0.55
-             + (edge_mid[y0:y1, x0:x1] - 0.5) * 0.3 + (edge_fine[y0:y1, x0:x1] - 0.5) * 0.2)
-        a = smooth(1.05, 0.4, d) * alpha  # 邊緣柔、但看得出一個個雲頭
-        # 明暗：頂端（dy < 0）亮、往下變深；中心略亮，像有體積
-        lum = light + (dark - light) * smooth(-0.85, 0.75, dy)
-        lum = lum + (tone_n[y0:y1, x0:x1] - 0.5) * 0.18
-        sa, sl = A[y0:y1, x0:x1], L[y0:y1, x0:x1]
-        na = a + sa * (1 - a)
-        L[y0:y1, x0:x1] = (lum * a + sl * sa * (1 - a)) / np.maximum(na, 1e-5)
-        A[y0:y1, x0:x1] = na
-
-    rs = np.random.default_rng(7)
-    # 先畫遠（小、淡）再畫近（大、深）：依雲腳 y 排序
-    for cx, base, w, h in sorted(clouds, key=lambda c: c[1]):
-        # 第一層：雲底一排大雲團
-        layers = []
-        n0 = max(3, int(w / (h * 0.45)))
-        level0 = []
-        for i in range(n0):
-            f = (i + 0.5) / n0
-            r = h * rs.uniform(0.32, 0.45) * (0.75 + 0.35 * np.sin(np.pi * f))
-            px = cx - w / 2 + f * w + rs.uniform(-0.05, 0.05) * w
-            py = base - r * rs.uniform(0.55, 0.9)
-            level0.append((px, py, r))
-        layers.append(level0)
-        # 往上長兩層較小的雲頭，長在下一層雲頭的上緣
-        prev = level0
-        for lv in range(3):
-            nxt = []
-            for (px, py, r) in prev:
-                for _ in range(int(rs.integers(1, 4))):
-                    ang = rs.uniform(-np.pi * 0.9, -np.pi * 0.1)
-                    nr = r * rs.uniform(0.45, 0.75)
-                    nx, ny = px + np.cos(ang) * r * 0.62, py + np.sin(ang) * r * 0.62
-                    if ny - nr > base - h * 1.05:  # 不超過這朵雲的高度
-                        nxt.append((nx, ny, nr))
-            layers.append(nxt)
-            prev = nxt
-        for lv, level in enumerate(layers):
-            for (px, py, r) in level:
-                # 越上層越亮（頂端近白），下層深
-                dark = rs.uniform(0.32, 0.46) + lv * 0.06
-                light = rs.uniform(0.84, 0.95)
-                puff(px, py, r, dark, light, rs.uniform(0.62, 0.88))
-
-    # 整體柔化，雲的周圍再拉出扭曲的煙絲
-    A = gaussian_filter(A, 1.1 * S)
-    L = gaussian_filter(L, 0.9 * S)
-    # 雲腳化進畫面底部的白霧
-    A = A * (1 - smooth(H * 0.88, H * 1.0, ys))
-    wx = (fbm(60, 50, 3) - 0.5) * 50
-    wy = (fbm(55, 45, 3) - 0.5) * 30
-    smoke_src = fbm(45, 30, 5)
-    smoke = map_coordinates(smoke_src, [np.clip(ys + wy, 0, H - 1) * S, np.clip(xs + wx, 0, W - 1) * S], order=1)
-    near = np.clip(gaussian_filter(A, 14 * S) * 2.2, 0, 1)
-    wisp = smooth(0.52, 0.8, smoke) * near * 0.28 * (1 - A)
-    L = (L * A + 0.78 * wisp) / np.maximum(A + wisp, 1e-5)
-    A = np.clip(A + wisp, 0, 1) * (0.85 + 0.15 * edge_fine)
+    groups = {}
+    for g, yc, th, reach, dens in bands:
+        left = g[0] == 'l'
+        # 橫向：從自己那一側伸進來，伸到 reach 的地方慢慢淡掉
+        u = xs / W if left else 1 - xs / W
+        horiz = 1 - smooth(reach * 0.55, reach + 0.12, u + (edge - 0.5) * 0.25)
+        # 縱向：上緣捲曲（被雜訊推高推低），下緣化開
+        top = yc - th * (0.55 + 1.1 * (edge - 0.5) + 0.7 * (smoke - 0.5))  # 上緣高低起伏大，像煙團往上冒
+        vert = smooth(top - th * 0.15, top + th * 0.35, ys) * (1 - smooth(yc + th * 0.1, yc + th * 0.9, ys))
+        env = horiz * vert
+        a = env * smooth(0.1, 0.62, smoke * 0.7 + env * 0.4) * dens
+        # 明暗：上緣淡（透光），中段較深，裡面有流動的濃淡
+        lum = 0.5 + 0.34 * (1 - smooth(top, top + th * 0.8, ys)) + (tone - 0.5) * 0.4 + (smoke - 0.5) * 0.3
+        lum = np.clip(lum, 0.25, 0.98)
+        A, L = groups.setdefault(g, (np.zeros((PH, PW), np.float32), np.ones((PH, PW), np.float32)))
+        na = a + A * (1 - a)
+        L[:] = (lum * a + L * A * (1 - a)) / np.maximum(na, 1e-5)
+        A[:] = na
 
     OUT.mkdir(parents=True, exist_ok=True)
-    for layer, arr in (('cloud-A', A), ('cloud-L', L)):
-        rgba = np.zeros((PH, PW, 4), np.uint8)
-        rgba[..., 3] = (np.clip(arr, 0, 1) * 255).astype(np.uint8)
-        path = OUT / f'{name}-{layer}.webp'
-        Image.fromarray(rgba, 'RGBA').save(path, 'WEBP', quality=80, alpha_quality=80, method=6)
-        print(f'{path.name}: {path.stat().st_size // 1024} KB')
+    for g, (A, L) in groups.items():
+        A = gaussian_filter(A, 1.6 * S) * (0.88 + 0.12 * fine)
+        A = A * (1 - smooth(H * 0.9, H * 1.0, ys) * 0.5)
+        L = gaussian_filter(L, 1.2 * S)
+        for layer, arr in (('A', A), ('L', L)):
+            rgba = np.zeros((PH, PW, 4), np.uint8)
+            rgba[..., 3] = (np.clip(arr, 0, 1) * 255).astype(np.uint8)
+            path = OUT / f'{name}-fog-{g}-{layer}.webp'
+            Image.fromarray(rgba, 'RGBA').save(path, 'WEBP', quality=80, alpha_quality=80, method=6)
+            print(f'{path.name}: {path.stat().st_size // 1024} KB')
 
 
 for scene, cfg in SCENES.items():

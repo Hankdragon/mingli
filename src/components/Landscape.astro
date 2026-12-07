@@ -4,7 +4,7 @@
 //
 // 為了在手機上順：
 // - 畫是 scripts/paint-landscape.py 畫、scripts/bake-landscape.py 上好色的圖（淺色、深色各一組），網頁不做即時遮罩運算。
-// - 不會動的部分合成一張底圖；會動的只有四張：左右兩半雲霧、竹林、垂枝，動的方式都只用位移、旋轉、透明度（交給顯示卡）。
+// - 不會動的部分合成一張底圖；會動的是四組煙霧、竹林、垂枝，動的方式都只用位移、旋轉、縮放、透明度（交給顯示卡）。
 // - 捲動時只改這幾個元素的位移和透明度，不改會讓整頁重新計算樣式的變數。
 // 小船、落葉與漣漪、飛鳥是下面的 SVG（落葉的起點對準畫裡的枝頭）。「減少動態效果」時全部靜止。
 
@@ -33,7 +33,7 @@ const url = (name: string) => {
   if (!f) throw new Error(`缺少山水圖：${name}.webp（請執行 scripts/bake-landscape.py）`);
   return f.default.src;
 };
-const LAYERS = ['bg', 'fog-l', 'fog-r', 'bamboo', 'branch'];
+const LAYERS = ['bg', 'fog-lf', 'fog-rf', 'fog-ln', 'fog-rn', 'bamboo', 'branch'];
 const rules = (theme: 'light' | 'dark', prefix = '') =>
   (['wide', 'tall'] as const)
     .flatMap((sc) => LAYERS.map((l) => `${prefix}.landscape .scene-${sc} .l-${l}{background-image:url("${url(`${sc}-${theme}-${l}`)}")}`))
@@ -55,8 +55,11 @@ const scenes = (['wide', 'tall'] as const).map((key) => ({ key, sc: SCENES[key] 
   {scenes.map(({ key, sc }) => (
     <div class={`scene scene-${key}`}>
       <div class="layer l-bg"></div>
-      <div class="layer fog l-fog-l" data-fog="-1"></div>
-      <div class="layer fog l-fog-r" data-fog="1"></div>
+      <!-- 煙霧左右交錯：左邊伸進來的往左散、右邊伸進來的往右散；近處（n）散得快，遠處（f）散得慢 -->
+      <div class="layer fog far l-fog-lf" data-fog="-1" data-speed="0.55"></div>
+      <div class="layer fog far l-fog-rf" data-fog="1" data-speed="0.55"></div>
+      <div class="layer fog near l-fog-ln" data-fog="-1" data-speed="1"></div>
+      <div class="layer fog near l-fog-rn" data-fog="1" data-speed="1"></div>
 
       <svg class="objects" viewBox={`0 0 ${sc.W} ${sc.H}`} preserveAspectRatio={`${sc.align} slice`} focusable="false">
         <g transform={`translate(${sc.birds[0]} ${sc.birds[1]})`}>
@@ -122,10 +125,14 @@ const scenes = (['wide', 'tall'] as const).map((key) => ({ key, sc: SCENES[key] 
       const step = Math.round(p * 400) / 400;
       if (step !== last) {
         last = step;
-        const go = Math.min(step / 0.85, 1);
-        const op = Math.min(1, Math.max(0, (0.85 - step) * 3));
         for (const f of fogs) {
-          f.style.translate = `${(Number(f.dataset.fog) * go * 70).toFixed(2)}% 0`;
+          // 近的霧（speed 1）先散、散得遠；遠的霧（speed 0.55）慢一點。散開時往兩側飄、微微上升、變大、變淡
+          const sp = Number(f.dataset.speed) || 1;
+          const go = Math.min(step / (0.6 + 0.3 * (1 - sp)), 1);
+          const e = 1 - Math.pow(1 - go, 2); // 先快後慢，比較自然
+          const op = Math.min(1, Math.max(0, 1 - Math.pow(go, 1.6)));
+          f.style.translate = `${(Number(f.dataset.fog) * e * 80 * sp).toFixed(2)}% ${(-e * 6 * sp).toFixed(2)}%`;
+          f.style.scale = (1 + e * 0.12 * sp).toFixed(3);
           f.style.opacity = op.toFixed(3);
           // 散盡之後就不用再畫
           f.style.visibility = op === 0 ? 'hidden' : '';
@@ -195,14 +202,17 @@ const scenes = (['wide', 'tall'] as const).map((key) => ({ key, sc: SCENES[key] 
   .splash { transform: translate(14px, var(--fall)); }
 
   @media (prefers-reduced-motion: no-preference) {
-    /* 會動的四層交給顯示卡處理 */
+    /* 會動的層交給顯示卡處理 */
     .fog, .l-bamboo, .l-branch { will-change: transform; }
 
     /* 開場：先是一張紙，雲霧從下方浮起，接著整幅畫淡淡浮現 */
     :global(html.js) .l-bg, :global(html.js) .objects, :global(html.js) .l-branch { animation: ls-appear 2s 1.6s ease-out backwards; }
     :global(html.js) .l-bamboo { animation: ls-appear 2s 1.6s ease-out backwards, ls-sway 6.5s 1.6s ease-in-out infinite alternate; }
-    :global(html.js) .l-fog-l { animation: ls-cloud-in 1.8s 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) backwards, ls-drift-a 38s 2.5s ease-in-out infinite alternate; }
-    :global(html.js) .l-fog-r { animation: ls-cloud-in 1.8s 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) backwards, ls-drift-b 32s 2.5s ease-in-out infinite alternate; }
+    /* 開場：煙霧從下方浮起；之後各自緩緩飄動（左右、遠近的速度都不同，看起來才自然） */
+    :global(html.js) .l-fog-lf { animation: ls-cloud-in 1.8s 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) backwards, ls-drift-a 46s 2.5s ease-in-out infinite alternate; }
+    :global(html.js) .l-fog-rf { animation: ls-cloud-in 1.8s 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) backwards, ls-drift-b 40s 2.5s ease-in-out infinite alternate; }
+    :global(html.js) .l-fog-ln { animation: ls-cloud-in 1.8s 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) backwards, ls-drift-b 30s 2.5s ease-in-out infinite alternate; }
+    :global(html.js) .l-fog-rn { animation: ls-cloud-in 1.8s 1s cubic-bezier(0.2, 0.7, 0.2, 1) backwards, ls-drift-a 26s 2.5s ease-in-out infinite alternate; }
 
     .l-branch { animation: ls-branch 7s ease-in-out infinite alternate; }
     :global(html.js) .l-branch { animation: ls-appear 2s 1.6s ease-out backwards, ls-branch 7s 1.6s ease-in-out infinite alternate; }

@@ -90,7 +90,7 @@ for old in OUT.glob('*.webp'):
 paper_tile = np.asarray(Image.open(MASKS / 'paper.webp'), np.float32)[..., 3] / 255
 
 for scene in ('wide', 'tall'):
-    m = {n: alpha(f'{scene}-{n}') for n in ('far', 'water', 'mist', 'shore', 'cloud-A', 'cloud-L', 'veil-l', 'veil-r', 'haze', 'bamboo', 'bamboo-back', 'branch', 'branch-leaves')}
+    m = {n: alpha(f'{scene}-{n}') for n in ('far', 'water', 'mist', 'shore', 'haze', 'bamboo', 'bamboo-back', 'branch', 'branch-leaves')}
     H, W = m['far'].shape
     xs = np.arange(W, dtype=np.float32)[None, :] / W
     grain = np.tile(paper_tile, (H // 256 + 1, W // 256 + 1))[:H, :W]
@@ -107,15 +107,20 @@ for scene in ('wide', 'tall'):
 
         # 雲霧：墨色雲氣（兩層合一）上面再蓋一層紙色雲霧，從中間分成左右兩半（中間 40%–60% 漸變交疊）。
         # 往下捲時左半往左、右半往右散開。
-        # 雲有明暗（cloud-L：0 濃墨、1 紙白），顏色在墨色與紙色之間；cloud-A 是濃淡
-        cloud = m['cloud-A'] * t['o_cloud']
-        cloud_rgb = t['ink'] * (1 - m['cloud-L'][..., None]) + t['paper'] * m['cloud-L'][..., None]
-        left = 1 - smooth(0.4, 0.6, xs)
-        # 由下到上：貼著湖面的白霧 → 翻湧的雲 → 一層很淡的紙色霧氣
-        for side, ramp, veil in (('l', left, m['veil-l']), ('r', 1 - left, m['veil-r'])):
-            c, a = over((cloud_rgb, cloud * ramp), layer(t['paper'], m['haze'] * ramp * t['o_haze']))
-            c, a = over(layer(t['paper'], veil * t['o_veil']), (c, a))
-            save_rgba(OUT / f'{name}-fog-{side}.webp', c, a)
+        # 煙霧：四組（左遠、左近、右遠、右近），每組有明暗（L：0 濃墨、1 紙白）與濃淡（A）。
+        # 遠的兩組底下再墊一層貼著湖面的白霧（左半給左邊、右半給右邊），散開時一起帶走。
+        for g in ('lf', 'ln', 'rf', 'rn'):
+            A = alpha(f'{scene}-fog-{g}-A')
+            Lm = alpha(f'{scene}-fog-{g}-L')
+            fh, fw = A.shape
+            rgb = t['ink'] * (1 - Lm[..., None]) + t['paper'] * Lm[..., None]
+            c, a = rgb, A * t['o_cloud']
+            if g[1] == 'f':
+                hz = np.asarray(Image.fromarray((m['haze'] * 255).astype(np.uint8)).resize((fw, fh), Image.BILINEAR), np.float32) / 255
+                fx = np.arange(fw, dtype=np.float32)[None, :] / fw
+                ramp = 1 - smooth(0.4, 0.6, fx) if g[0] == 'l' else smooth(0.4, 0.6, fx)
+                c, a = over((c, a), layer(t['paper'], hz * ramp * t['o_haze']))
+            save_rgba(OUT / f'{name}-fog-{g}.webp', c, a)
 
         # 竹林：後景（淡）與前景（濃）合成一張，一起隨風搖
         c, a = over(layer(t['ink'], m['bamboo'] * t['o_bamboo']), layer(t['ink'], m['bamboo-back'] * t['o_bamboo']))
