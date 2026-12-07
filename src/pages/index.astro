@@ -52,7 +52,7 @@ const faqSchema = {
     <div class="wrap">
       <div class="section-head" data-reveal>
         <h2>服務項目</h2>
-        <p>知命、問事、安居，各有適合的方法。不確定該選哪一項，直接描述你的狀況，我們會幫你判斷。</p>
+        <p>知命、問事、安居，各有適合的方法。</p>
       </div>
       <ul class="svc-list">
         {services.map((s) => (
@@ -70,6 +70,18 @@ const faqSchema = {
             </div>
           </li>
         ))}
+        <li class="svc svc-help" data-reveal>
+          <span class="glyph" aria-hidden="true">問</span>
+          <div class="svc-body">
+            <h3>不確定該選哪一項？</h3>
+            <p>直接描述你的狀況，{site.teacher}會幫你判斷適合哪一種方式，再約時間。</p>
+            {primary && (
+              <a class="btn btn-ghost" href={primary.href} {...(primary.external ? { target: '_blank', rel: 'noopener' } : {})}>
+                <Icon name={primary.key} /> 用 {primary.label} 詢問
+              </a>
+            )}
+          </div>
+        </li>
       </ul>
     </div>
   </section>
@@ -216,8 +228,8 @@ const faqSchema = {
   .svc h3 { font-size: var(--step-2); }
   .svc h3 a { color: var(--ink); text-decoration: none; }
   .svc h3 a:hover { color: var(--indigo); text-decoration: underline; text-decoration-thickness: 1px; }
-  .facts { display: flex; flex-wrap: wrap; gap: 0.4rem 1.75rem; margin: 0.4rem 0 0; font-size: var(--step--1); }
-  .facts div { display: flex; gap: 0.5rem; }
+  .facts { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.3rem 0.75rem; margin: 0.4rem 0 0; font-size: var(--step--1); }
+  .facts div { display: contents; }
   .facts dt { color: var(--bronze); }
   .facts dd { margin: 0; }
 
@@ -235,6 +247,8 @@ const faqSchema = {
     }
     .svc:hover { background-color: var(--paper-2); }
   }
+  .svc-help .btn { justify-self: start; margin-top: 0.4rem; }
+  .svc-help h3 { color: var(--ink); }
   .more { justify-self: start; font-size: var(--step--1); letter-spacing: 0.08em; margin-top: 0.2rem; }
 
   /* 手機：字放在標題左邊，說明文字用滿整行寬度 */
@@ -243,12 +257,12 @@ const faqSchema = {
     .svc-body { display: contents; }
     .glyph { font-size: 1.75rem; border-width: 1px; }
     .svc h3 { font-size: var(--step-1); }
-    .svc p, .facts, .more { grid-column: 1 / -1; }
-    .facts { display: grid; gap: 0.25rem; margin-top: 0.1rem; }
+    .svc p, .facts, .more, .svc-help .btn { grid-column: 1 / -1; }
+    .facts { margin-top: 0.1rem; }
   }
 
   /* 流程：真正的先後順序，所以用編號 */
-  .process { background: var(--paper-2); }
+  .process { background: var(--band); }
   .steps { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2rem; counter-reset: step; }
   .steps li { counter-increment: step; display: grid; gap: 0.6rem; align-content: start; padding-top: 1.25rem; border-top: 2px solid var(--ink); }
   .steps li::before { content: counter(step, cjk-ideographic); font: 600 var(--step-2)/1 var(--serif); color: var(--bronze); margin-bottom: 0.2rem; }
