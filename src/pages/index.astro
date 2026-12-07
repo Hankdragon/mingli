@@ -160,6 +160,10 @@ const faqSchema = {
     top: clamp(0.75rem, 3.5svh, 2.25rem);
     width: clamp(5.5rem, 13svh, 9.5rem);
   }
+  /* 手機直拿：羅盤掛在右上角 */
+  @media (max-aspect-ratio: 1/1) and (max-width: 47.99rem) {
+    .hero-moon { left: auto; right: clamp(0.75rem, 5vw, 1.5rem); translate: none; }
+  }
   .hero-moon::before {
     content: ''; position: absolute; inset: -30%; z-index: -1; border-radius: 50%;
     background: radial-gradient(closest-side, var(--paper-2) 50%, transparent);
