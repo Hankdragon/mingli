@@ -1,0 +1,123 @@
+---
+// 「易善堂」三個字由散落的干支、卦名小字聚合而成：往下捲到這裡時，小字從四散的一條雲帶慢慢聚成字形；
+// 往回捲又散開。「減少動態效果」時直接顯示聚好的字。
+// 畫在 canvas 上，純裝飾（aria-hidden），旁邊的文字才是內容。
+interface Props { word: string }
+const { word } = Astro.props;
+---
+<div class="gather" aria-hidden="true">
+  <canvas data-gather={word}></canvas>
+</div>
+
+<script>
+  const canvas = document.querySelector<HTMLCanvasElement>('[data-gather]');
+  const ctx = canvas?.getContext('2d');
+  if (canvas && ctx) {
+    const word = canvas.dataset.gather || '';
+    const CHARS = '甲乙丙丁戊己庚辛壬癸子丑寅卯辰巳午未申酉戌亥乾坤震巽坎艮易卦爻吉凶命運風水';
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    type P = { sx: number; sy: number; sr: number; ss: number; sa: number; tx: number; ty: number; ts: number; ch: string; d: number };
+    let parts: P[] = [];
+    let W = 0, H = 0, dpr = 1, family = 'serif';
+    let q = still ? 1 : 0; // 目前的聚合程度（0 散開 → 1 聚成字）
+    let target = q;
+    let raf = 0;
+
+    // 固定亂數：每次散開的樣子都一樣
+    let seed = 20261207;
+    const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    const gauss = () => (rand() + rand() + rand() - 1.5) / 1.5;
+
+    const build = () => {
+      const r = canvas.getBoundingClientRect();
+      W = r.width; H = r.height; dpr = Math.min(2, devicePixelRatio || 1);
+      canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+      family = getComputedStyle(canvas).fontFamily || 'serif';
+      // 先把字形畫在一張看不見的小畫布上，取樣出每個小字要去的位置
+      const size = Math.min(W / ([...word].length * 1.2), H * 0.82);
+      const off = document.createElement('canvas');
+      off.width = Math.ceil(W); off.height = Math.ceil(H);
+      const o = off.getContext('2d');
+      if (!o) return;
+      o.font = `700 ${size}px ${family}`;
+      o.textAlign = 'center'; o.textBaseline = 'middle';
+      // 一個字一個字排，字距留一點
+      const chars = [...word];
+      const gap = size * 0.12;
+      const total = chars.length * size + (chars.length - 1) * gap;
+      chars.forEach((c, i) => o.fillText(c, W / 2 - total / 2 + size / 2 + i * (size + gap), H / 2));
+      const data = o.getImageData(0, 0, off.width, off.height).data;
+      const step = Math.max(3, Math.round(size / 34));
+      const pts: [number, number][] = [];
+      for (let y = 0; y < off.height; y += step) {
+        for (let x = 0; x < off.width; x += step) {
+          if (data[(y * off.width + x) * 4 + 3] > 140) pts.push([x, y]);
+        }
+      }
+      seed = 20261207;
+      parts = pts.map(([tx, ty]) => ({
+        // 散開時：一條橫向的雲帶，上下有些參差
+        sx: W * (-0.05 + rand() * 1.1), sy: H * 0.5 + gauss() * H * 0.38,
+        sr: (rand() - 0.5) * 1.6, ss: step * (0.9 + rand() * 1.4), sa: 0.25 + rand() * 0.6,
+        tx, ty, ts: step * 1.35, ch: CHARS[Math.floor(rand() * CHARS.length)], d: rand() * 0.35,
+      }));
+      draw();
+    };
+
+    const ease = (t: number) => (t < 0 ? 0 : t > 1 ? 1 : 1 - Math.pow(1 - t, 3));
+    const draw = () => {
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = getComputedStyle(canvas).color;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      for (const p of parts) {
+        // 每個小字晚一點點出發，聚合時有先有後
+        const t = ease((q - p.d * (1 - q) * 0.6) / (1 - p.d * 0.3));
+        const x = p.sx + (p.tx - p.sx) * t;
+        const y = p.sy + (p.ty - p.sy) * t;
+        const s = p.ss + (p.ts - p.ss) * t;
+        ctx.globalAlpha = p.sa + (1 - p.sa) * t;
+        ctx.font = `${s.toFixed(1)}px ${family}`;
+        const rot = p.sr * (1 - t);
+        if (rot) { ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.fillText(p.ch, 0, 0); ctx.restore(); }
+        else ctx.fillText(p.ch, x, y);
+      }
+      ctx.globalAlpha = 1;
+    };
+
+    const tick = () => {
+      raf = 0;
+      q += (target - q) * 0.1;
+      if (Math.abs(target - q) < 0.002) q = target;
+      draw();
+      if (q !== target) raf = requestAnimationFrame(tick);
+    };
+    const onScroll = () => {
+      // 畫布頂端進到畫面底部時開始聚合，畫布中線到畫面 45% 高度時聚好
+      const r = canvas.getBoundingClientRect();
+      const start = innerHeight;
+      const end = innerHeight * 0.45 - r.height / 2;
+      target = Math.min(1, Math.max(0, (start - r.top) / (start - end)));
+      if (!raf) raf = requestAnimationFrame(tick);
+    };
+
+    document.fonts?.ready.then(build) ?? build();
+    let rt = 0;
+    addEventListener('resize', () => { clearTimeout(rt); rt = window.setTimeout(build, 150); });
+    // 切換深淺色時重畫（顏色跟著主題）
+    new MutationObserver(() => draw()).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => draw());
+    if (!still) {
+      addEventListener('scroll', onScroll, { passive: true });
+      onScroll();
+    }
+  }
+</script>
+
+<style>
+  .gather { width: 100%; }
+  canvas {
+    display: block; width: 100%; height: clamp(9rem, 26vw, 17rem);
+    color: var(--bronze); font-family: var(--serif);
+  }
+</style>
