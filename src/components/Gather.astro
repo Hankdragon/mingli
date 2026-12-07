@@ -19,6 +19,9 @@ const { word } = Astro.props;
     type P = { sx: number; sy: number; sr: number; ss: number; sa: number; tx: number; ty: number; ts: number; ch: string; d: number };
     let parts: P[] = [];
     let W = 0, H = 0, dpr = 1, family = 'serif';
+    // 聚好之後在小字底下淡淡襯一層完整的字形，字才讀得出來
+    let glyphs: { c: string; x: number; y: number }[] = [];
+    let glyphSize = 0;
     let q = still ? 1 : 0; // 目前的聚合程度（0 散開 → 1 聚成字）
     let target = q;
     let raf = 0;
@@ -45,9 +48,11 @@ const { word } = Astro.props;
       const chars = [...word];
       const gap = size * 0.12;
       const total = chars.length * size + (chars.length - 1) * gap;
-      chars.forEach((c, i) => o.fillText(c, W / 2 - total / 2 + size / 2 + i * (size + gap), H / 2));
+      glyphs = chars.map((c, i) => ({ c, x: W / 2 - total / 2 + size / 2 + i * (size + gap), y: H / 2 }));
+      glyphSize = size;
+      glyphs.forEach((g) => o.fillText(g.c, g.x, g.y));
       const data = o.getImageData(0, 0, off.width, off.height).data;
-      // 取樣間距：小字最多約 480 個（太多手機會卡），不夠清楚時才加密
+      // 取樣間距：小字要夠密，字形才清楚；但太多手機會卡，所以手機上限約 800、電腦約 1300
       const sample = (st: number) => {
         const out: [number, number][] = [];
         for (let y = 0; y < off.height; y += st) {
@@ -57,15 +62,16 @@ const { word } = Astro.props;
         }
         return out;
       };
-      let step = Math.max(3, Math.round(size / 34));
+      const cap = W < 700 ? 800 : 1300;
+      let step = Math.max(3, Math.round(size / 40));
       let pts = sample(step);
-      while (pts.length > 480) pts = sample(++step);
+      while (pts.length > cap) pts = sample(++step);
       seed = 20261207;
       parts = pts.map(([tx, ty]) => ({
         // 散開時：一條橫向的雲帶，上下有些參差
         sx: W * (-0.05 + rand() * 1.1), sy: H * 0.5 + gauss() * H * 0.38,
         sr: (rand() - 0.5) * 1.6, ss: step * (0.9 + rand() * 1.4), sa: 0.25 + rand() * 0.6,
-        tx, ty, ts: step * 1.35, ch: CHARS[Math.floor(rand() * CHARS.length)], d: rand() * 0.35,
+        tx, ty, ts: step * 1.2, ch: CHARS[Math.floor(rand() * CHARS.length)], d: rand() * 0.35,
       }));
       draw();
     };
@@ -103,6 +109,16 @@ const { word } = Astro.props;
       makeSprites();
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, W, H);
+      // 快聚好時，字形底襯慢慢浮現（只到三成濃，主角還是小字）
+      const under = Math.max(0, (q - 0.75) / 0.25);
+      if (under > 0) {
+        ctx.globalAlpha = under * 0.3;
+        ctx.fillStyle = spriteColor;
+        ctx.font = `700 ${glyphSize}px ${family}`;
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        for (const g of glyphs) ctx.fillText(g.c, g.x, g.y);
+        ctx.globalAlpha = 1;
+      }
       for (const p of parts) {
         // 每個小字晚一點點出發，聚合時有先有後；散開時淡、聚好時濃
         const t = ease((q - p.d * (1 - q) * 0.6) / (1 - p.d * 0.3));
