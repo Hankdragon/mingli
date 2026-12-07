@@ -26,6 +26,7 @@ const faqSchema = {
 };
 ---
 <Base jsonld={[faqSchema]} footerContacts={false} heroCta>
+  <div class="hero-pin">
   <section class="hero">
     <Landscape />
     <div class="hero-moon"><Compass /></div>
@@ -48,6 +49,8 @@ const faqSchema = {
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
     </a>
   </section>
+  <div class="pin-space" aria-hidden="true"></div>
+  </div>
 
   <!-- 散落的干支小字聚成「易善堂」，接著一句話說明我們做什麼 -->
   <section class="section creed" aria-labelledby="creed-title">
@@ -146,9 +149,17 @@ const faqSchema = {
 </Base>
 
 <style>
+  /* 開頭區先停在畫面上，往下捲的這段距離（75% 畫面高）用來讓雲霧散開，散盡後才接著往下 */
+  @media (prefers-reduced-motion: no-preference) {
+    /* 停住的距離要用一個空白元素撐出來（sticky 只在父元素的內容範圍內停住，padding 不算） */
+    :global(html.js) .pin-space { height: 75svh; }
+    /* 頂端選單高 68–69px，停住的位置緊貼在選單下面 */
+    :global(html.js) .hero { position: sticky; top: 68px; }
+  }
+
   /* Hero：整個畫面是一幅水墨湖景，標題寫在湖面上方，羅盤像月亮掛在天上 */
   .hero {
-    --wash: #f4f2ef;
+    --wash: #f4f2ef; --p: 0;
     position: relative; isolation: isolate; overflow: hidden;
     /* 扣掉頂端選單（固定 16px 基準，約 69px），剛好一個畫面 */
     min-height: calc(100svh - 69px);
@@ -202,6 +213,7 @@ const faqSchema = {
     display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 50%; color: var(--ink);
   }
   .scroll-hint svg { width: 1.5rem; height: 1.5rem; }
+  .scroll-hint { opacity: clamp(0, 1 - var(--p) * 2, 1); }
 
   @media (prefers-reduced-motion: no-preference) {
     /* 開場：標題像毛筆寫字一樣由左往右現出，其他文字隨後淡入 */
