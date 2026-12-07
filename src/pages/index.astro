@@ -163,18 +163,18 @@ const faqSchema = {
     background: radial-gradient(closest-side, var(--paper-2) 62%, transparent);
   }
 
-  /* 手機、平板：文字先出現，羅盤縮小放在後面 */
+  /* 手機、平板：羅盤和山水畫在最上面，標題和文字在下面。
+     山水畫從開頭區頂端往下鋪（高度 --ls-h），羅盤立在畫上，湖面露在羅盤下方，文字接在畫的下面 */
   @media (max-width: 59.99rem) {
-    .hero-grid { grid-template-columns: 1fr; gap: 2.5rem; }
-    .hero-art { justify-self: center; max-width: 22rem; }
-    .hero { padding-bottom: clamp(12rem, 34vw, 16rem); }
+    .hero { --art: 22rem; --ls-h: 33rem; padding-block: 2rem 3rem; }
+    .hero-grid { grid-template-columns: 1fr; gap: 1rem; }
+    .hero-art { justify-self: center; max-width: var(--art); order: -1; margin-bottom: calc(var(--ls-h) - var(--art) - 2rem); }
   }
   @media (max-width: 29.99rem) {
-    .hero { padding-top: 1.75rem; }
+    .hero { --art: 16rem; --ls-h: 25rem; padding-top: 1.5rem; }
     .title { font-size: 2.6rem; letter-spacing: 0.16em; }
     .intro { gap: 0.9rem; }
     .lead { font-size: var(--step-0); }
-    .hero-art { max-width: 16rem; }
   }
 
   /* 服務 */

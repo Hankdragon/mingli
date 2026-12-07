@@ -222,7 +222,12 @@ const glints = [
   .stage { position: absolute; inset: 0; }
   /* 手機、平板：固定高度，畫面靠右（亭子、老樹、落葉那一側） */
   @media (max-width: 59.99rem) {
-    .landscape { aspect-ratio: auto; height: clamp(20rem, 62vw, 26rem); }
+    /* 手機、平板：畫鋪在開頭區最上面，底部淡進紙色，下面接文字 */
+    .landscape {
+      inset: 0 0 auto 0; aspect-ratio: auto; height: var(--ls-h, 25rem);
+      -webkit-mask-image: linear-gradient(to bottom, #000 82%, transparent);
+      mask-image: linear-gradient(to bottom, #000 82%, transparent);
+    }
     /* 讓水榭、老樹、小船都在畫面裡 */
     .stage { inset: 0 0 0 auto; height: 100%; aspect-ratio: 1440 / 560; translate: 4% 0; }
   }
