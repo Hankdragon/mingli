@@ -39,8 +39,7 @@ const { word } = Astro.props;
       off.width = Math.ceil(W); off.height = Math.ceil(H);
       const o = off.getContext('2d');
       if (!o) return;
-      // 取樣用粗黑體：筆畫粗而均勻，小字才排得滿、整個字讀得清楚（小字本身仍用明體）
-      o.font = `900 ${size}px ${getComputedStyle(document.body).fontFamily || 'sans-serif'}`;
+      o.font = `700 ${size}px ${family}`;
       o.textAlign = 'center'; o.textBaseline = 'middle';
       // 一個字一個字排，字距留一點
       const chars = [...word];
@@ -48,77 +47,42 @@ const { word } = Astro.props;
       const total = chars.length * size + (chars.length - 1) * gap;
       chars.forEach((c, i) => o.fillText(c, W / 2 - total / 2 + size / 2 + i * (size + gap), H / 2));
       const data = o.getImageData(0, 0, off.width, off.height).data;
-      // 取樣間距：照字的大小取（字越大取得越疏），小字要夠密，字形才讀得出來；
-      // 上限 2600 個只是保險（小字都預先畫好，貼圖很快，這個數量手機也順）
-      const sample = (st: number) => {
-        const out: [number, number][] = [];
-        for (let y = 0; y < off.height; y += st) {
-          for (let x = 0; x < off.width; x += st) {
-            if (data[(y * off.width + x) * 4 + 3] > 90) out.push([x, y]);
-          }
+      const step = Math.max(3, Math.round(size / 34));
+      const pts: [number, number][] = [];
+      for (let y = 0; y < off.height; y += step) {
+        for (let x = 0; x < off.width; x += step) {
+          if (data[(y * off.width + x) * 4 + 3] > 140) pts.push([x, y]);
         }
-        return out;
-      };
-      // 小字排成整齊的格子、一格一字，字和字剛好相鄰、不重疊
-      // 手機上的小字本來就小到看不清單字，格子放寬一點，數量少、捲起來順
-      let step = Math.max(W < 700 ? 5 : 4, Math.round(size / 42));
-      let pts = sample(step);
-      while (pts.length > (W < 700 ? 1200 : 2600)) pts = sample(++step);
+      }
       seed = 20261207;
       parts = pts.map(([tx, ty]) => ({
         // 散開時：一條橫向的雲帶，上下有些參差
         sx: W * (-0.05 + rand() * 1.1), sy: H * 0.5 + gauss() * H * 0.38,
         sr: (rand() - 0.5) * 1.6, ss: step * (0.9 + rand() * 1.4), sa: 0.25 + rand() * 0.6,
-        tx, ty, ts: step, ch: CHARS[Math.floor(rand() * CHARS.length)], d: rand() * 0.35,
+        tx, ty, ts: step * 1.35, ch: CHARS[Math.floor(rand() * CHARS.length)], d: rand() * 0.35,
       }));
       draw();
     };
 
     const ease = (t: number) => (t < 0 ? 0 : t > 1 ? 1 : 1 - Math.pow(1 - t, 3));
-
-    // 每個字先畫成小圖（依目前的顏色，分四種濃淡），畫面上只貼圖、不逐字改透明度，手機也順
-    const SPRITE = 48;
-    const LEVELS = [0.3, 0.55, 0.8, 1];
-    let sprites = new Map<string, HTMLCanvasElement[]>();
-    let spriteColor = '';
-    const makeSprites = () => {
-      const color = getComputedStyle(canvas).color;
-      if (color === spriteColor) return;
-      spriteColor = color;
-      sprites = new Map();
-      for (const ch of new Set(CHARS)) {
-        sprites.set(ch, LEVELS.map((a) => {
-          const c = document.createElement('canvas');
-          c.width = c.height = SPRITE;
-          const g = c.getContext('2d');
-          if (g) {
-            g.globalAlpha = a;
-            g.fillStyle = color;
-            g.font = `${SPRITE * 0.82}px ${family}`;
-            g.textAlign = 'center'; g.textBaseline = 'middle';
-            g.fillText(ch, SPRITE / 2, SPRITE / 2);
-          }
-          return c;
-        }));
-      }
-    };
-
     const draw = () => {
-      makeSprites();
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = getComputedStyle(canvas).color;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       for (const p of parts) {
-        // 每個小字晚一點點出發，聚合時有先有後；散開時淡、聚好時濃
+        // 每個小字晚一點點出發，聚合時有先有後
         const t = ease((q - p.d * (1 - q) * 0.6) / (1 - p.d * 0.3));
         const x = p.sx + (p.tx - p.sx) * t;
         const y = p.sy + (p.ty - p.sy) * t;
         const s = p.ss + (p.ts - p.ss) * t;
-        const a = p.sa + (1 - p.sa) * t;
-        const img = sprites.get(p.ch)?.[a > 0.9 ? 3 : a > 0.67 ? 2 : a > 0.42 ? 1 : 0];
-        // 小圖裡的字只佔八成，貼的時候放大一點：聚好時字的大小約等於一格（不會疊在一起）
-        const z = s * 1.18;
-        if (img) ctx.drawImage(img, x - z / 2, y - z / 2, z, z);
+        ctx.globalAlpha = p.sa + (1 - p.sa) * t;
+        ctx.font = `${s.toFixed(1)}px ${family}`;
+        const rot = p.sr * (1 - t);
+        if (rot) { ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.fillText(p.ch, 0, 0); ctx.restore(); }
+        else ctx.fillText(p.ch, x, y);
       }
+      ctx.globalAlpha = 1;
     };
 
     const tick = () => {
@@ -141,13 +105,10 @@ const { word } = Astro.props;
     let rt = 0;
     addEventListener('resize', () => { clearTimeout(rt); rt = window.setTimeout(build, 150); });
     // 切換深淺色時重畫（顏色跟著主題）
-    new MutationObserver(() => { spriteColor = ''; draw(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-    matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { spriteColor = ''; draw(); });
+    new MutationObserver(() => draw()).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => draw());
     if (!still) {
-      // 只有畫布在畫面附近時才跟著捲動計算
-      let near = false;
-      new IntersectionObserver(([e]) => { near = e.isIntersecting; if (near) onScroll(); }, { rootMargin: '30% 0px' }).observe(canvas);
-      addEventListener('scroll', () => { if (near) onScroll(); }, { passive: true });
+      addEventListener('scroll', onScroll, { passive: true });
       onScroll();
     }
   }
