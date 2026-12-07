@@ -1,199 +1,240 @@
 ---
-// 首頁開頭的水墨山水（原創）。
-// 底圖：scripts/paint-landscape.py 畫的墨色遮罩（遠山、中山、近岸、水面倒影、霧），
-//       用 CSS mask 填上 --ink（墨）或 --paper（霧），淺色是宣紙水墨、深色是夜色山水。
-// 上層 SVG：竹林、老樹、水榭、小船、飛鳥、落葉與漣漪、水面反光，各自有動作。
-// 開場時雲霧散開；往下捲動時霧向兩側散去、遠山下沉。「減少動態效果」時全部靜止。
-// 座標都是 1440 × 560 的畫面單位。
+// 首頁開頭的水墨湖景（原創）：遠山、湖面、水榭、小船，前景竹林、右上垂枝，湖面下半部翻湧的墨色雲氣。
+// 兩種構圖：wide（橫的螢幕）和 tall（手機直拿），依畫面比例切換，都鋪滿整個開頭區。
+// 底圖是 scripts/paint-landscape.py 畫的墨色遮罩，用 CSS mask 填上墨色或紙色（淺色、深色共用）；
+// 竹子、樹枝、水榭、小船、落葉與漣漪是下面的 SVG。
+// 動作：開場先浮出雲氣、再浮出整幅畫；竹子和樹枝輕搖、小船慢划、葉子從枝頭飄落湖面泛起一圈圈漣漪再沉下；
+// 往下捲動時雲霧往兩側散開。「減少動態效果」時全部靜止。
 
-const WATER = 440;
+type Stalk = { x: number; base: number; top: number; w: number; lean: number };
+type Scene = {
+  W: number; H: number; align: 'xMidYMid' | 'xMidYMin';
+  bamboo: Stalk[];
+  branch: [number, number, number][];
+  pavilion: { x: number; y: number; s: number };
+  boat: { y: number; s: number };
+  drops: [number, number][];
+  birds: [number, number];
+};
 
-// 竹子：根部位置、高度、粗細、往哪邊斜
-const bamboo = [
-  { x: 34, base: 292, h: 250, w: 6, lean: -10 },
-  { x: 62, base: 286, h: 300, w: 7, lean: 6 },
-  { x: 88, base: 282, h: 215, w: 5, lean: 16 },
-  { x: 14, base: 300, h: 180, w: 5, lean: -18 },
-];
-/** 竹竿：一節一節，節與節之間留一點空隙 */
-function stalk(b: (typeof bamboo)[number]) {
-  const nodes = 7;
-  const seg = b.h / nodes;
-  const parts: string[] = [];
-  for (let i = 0; i < nodes; i++) {
-    const y0 = b.base - i * seg;
-    const y1 = y0 - seg + 3;
-    const x0 = b.x + (b.lean * (b.base - y0)) / b.h;
-    const x1 = b.x + (b.lean * (b.base - y1)) / b.h;
-    const w = b.w * (1 - i * 0.07);
-    parts.push(`M${(x0 - w / 2).toFixed(1)},${y0.toFixed(1)} L${(x1 - w / 2).toFixed(1)},${y1.toFixed(1)} L${(x1 + w / 2).toFixed(1)},${y1.toFixed(1)} L${(x0 + w / 2).toFixed(1)},${y0.toFixed(1)} Z`);
-  }
-  return parts.join(' ');
+// 和 scripts/paint-landscape.py 的 SCENES 對應（水平線、沙洲位置）
+const SCENES: Record<'wide' | 'tall', Scene> = {
+  wide: {
+    W: 1440, H: 810, align: 'xMidYMid',
+    bamboo: [
+      { x: 74, base: 860, top: -40, w: 12, lean: -14 },
+      { x: 118, base: 860, top: 60, w: 9, lean: 10 },
+      { x: 156, base: 860, top: 190, w: 7, lean: 22 },
+      { x: 40, base: 860, top: 300, w: 6, lean: -10 },
+    ],
+    branch: [[1480, 60, 9], [1430, 88, 7.5], [1378, 124, 6], [1326, 164, 4.8], [1276, 200, 3.8], [1228, 234, 2.8], [1188, 258, 1.9], [1156, 274, 0.6]],
+    pavilion: { x: 1262, y: 470, s: 1.05 },
+    boat: { y: 566, s: 1 },
+    drops: [[1170, 270], [1214, 244], [1252, 222], [1194, 258]],
+    birds: [330, 200],
+  },
+  tall: {
+    W: 900, H: 1600, align: 'xMidYMin',
+    bamboo: [
+      { x: 84, base: 1640, top: -60, w: 14, lean: -12 },
+      { x: 134, base: 1650, top: 110, w: 10, lean: 10 },
+      { x: 176, base: 1640, top: 430, w: 8, lean: 22 },
+      { x: 48, base: 1650, top: 720, w: 7, lean: -6 },
+    ],
+    branch: [[940, 220, 10], [890, 252, 8], [838, 290, 6.2], [788, 330, 4.8], [742, 368, 3.6], [702, 400, 2.6], [668, 426, 1.7], [644, 442, 0.6]],
+    pavilion: { x: 812, y: 712, s: 1 },
+    boat: { y: 1250, s: 1.15 },
+    drops: [[664, 436], [708, 402], [752, 366], [686, 420]],
+    birds: [240, 330],
+  },
+};
+
+// 固定亂數：每次建置畫出同一片竹林、同一根枝條
+function rng(seed: number) {
+  return () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
 }
-/** 一叢竹葉：幾片細長的葉子從同一點散開往下垂 */
-function leafCluster(x: number, y: number, angles: number[], len = 34) {
-  return angles.map((a) => ({ x, y, a, len: len * (0.8 + ((a * 7) % 5) / 12) }));
-}
-const bambooLeaves = [
-  ...leafCluster(44, 70, [150, 170, 195, 125], 36),
-  ...leafCluster(76, 40, [20, 40, 62, 0], 34),
-  ...leafCluster(84, 0, [160, 185, 140, 205], 32),
-  ...leafCluster(100, 92, [15, 35, 55], 30),
-  ...leafCluster(22, 128, [150, 175, 200], 28),
-  ...leafCluster(70, 140, [20, 45, 70], 30),
-  ...leafCluster(30, 40, [165, 190, 140], 30),
-];
 
-// 固定亂數，讓每次建置畫出同一棵樹
-let seed = 11;
-const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-
-/** 沿著中心線（x, y, 粗細）畫出一條由粗漸細的枝幹 */
+/** 沿著中心線（x, y, 粗細）畫出由粗漸細的枝幹 */
 function ribbon(pts: [number, number, number][]) {
-  const left: string[] = [];
-  const right: string[] = [];
+  const l: string[] = [];
+  const r: string[] = [];
   pts.forEach(([x, y, w], i) => {
     const [ax, ay] = pts[Math.max(0, i - 1)];
     const [bx, by] = pts[Math.min(pts.length - 1, i + 1)];
     const len = Math.hypot(bx - ax, by - ay) || 1;
     const nx = -(by - ay) / len;
     const ny = (bx - ax) / len;
-    left.push(`${(x + nx * w).toFixed(1)},${(y + ny * w).toFixed(1)}`);
-    right.unshift(`${(x - nx * w).toFixed(1)},${(y - ny * w).toFixed(1)}`);
+    l.push(`${(x + nx * w).toFixed(1)},${(y + ny * w).toFixed(1)}`);
+    r.unshift(`${(x - nx * w).toFixed(1)},${(y - ny * w).toFixed(1)}`);
   });
-  return `M${left.join(' L')} L${right.join(' L')} Z`;
+  return `M${l.join(' L')} L${r.join(' L')} Z`;
 }
 
-// 右岸老樹：從畫面右緣的岸上斜出，枝頭垂向水面（避開羅盤）
-const treeLimbs = [
-  ribbon([[1446, 300, 11], [1420, 290, 9], [1394, 284, 7.5], [1366, 286, 6], [1340, 294, 4.5], [1318, 306, 3], [1302, 320, 1.8], [1292, 334, 0.6]]),
-  ribbon([[1412, 288, 4], [1398, 268, 3], [1378, 254, 2], [1356, 247, 0.6]]),
-  ribbon([[1342, 293, 2], [1334, 310, 1.2], [1329, 326, 0.4]]),
-  ribbon([[1368, 286, 1.8], [1362, 300, 1], [1358, 314, 0.4]]),
-  ribbon([[1394, 284, 1.6], [1386, 268, 1], [1376, 262, 0.4]]),
-];
-// 點葉：一團團墨點落在枝頭
-const foliage = [
-  [1372, 250, 18], [1338, 292, 16], [1306, 318, 14], [1412, 268, 16], [1360, 304, 12], [1296, 336, 10],
-].flatMap(([cx, cy, r]) =>
-  Array.from({ length: 10 }, () => {
-    const a = rand() * Math.PI * 2;
-    const d = Math.sqrt(rand()) * r;
-    const size = 3.5 + rand() * 4.5;
-    return { x: +(cx + Math.cos(a) * d).toFixed(1), y: +(cy + Math.sin(a) * d * 0.6).toFixed(1), rx: +size.toFixed(1), rot: Math.round(rand() * 60 - 30), op: +(0.35 + rand() * 0.5).toFixed(2) };
-  }),
-);
+/** 一片尖葉（竹葉細長、樹葉較寬），從 (0,0) 往 +x 長 */
+const leafPath = (len: number, wid: number) =>
+  `M0,0 C${(len * 0.25).toFixed(1)},${(-wid).toFixed(1)} ${(len * 0.7).toFixed(1)},${(-wid * 0.85).toFixed(1)} ${len.toFixed(1)},0 C${(len * 0.68).toFixed(1)},${(wid * 0.6).toFixed(1)} ${(len * 0.25).toFixed(1)},${(wid * 0.8).toFixed(1)} 0,0 Z`;
 
-// 落葉：從枝頭掉下來的位置（每 6 秒輪一片）
-const drops = [1298, 1322, 1342, 1310];
-const DROP_Y = 330;
-// 水面反光
-const glints = [
-  [380, 452, 40], [520, 470, 28], [700, 458, 50], [860, 488, 34], [980, 466, 26],
-  [620, 512, 44], [300, 500, 30], [1040, 520, 38], [780, 540, 30], [160, 470, 24],
-] as const;
+type Leaf = { x: number; y: number; a: number; len: number };
+
+function build(sc: Scene, seed: number) {
+  const rand = rng(seed);
+
+  // 竹子：一節一節（節上有一道深色的節環），上半段的節長出細枝和一叢叢下垂的竹葉
+  const stalks = sc.bamboo.map((b, si) => {
+    const height = b.base - b.top;
+    const nodes = Math.max(4, Math.round(height / 95));
+    const seg = height / nodes;
+    const at = (y: number) => b.x + (b.lean * (b.base - y)) / height;
+    const segs: string[] = [];
+    const rings: string[] = [];
+    const twigs: string[] = [];
+    const leaves: Leaf[] = [];
+    for (let i = 0; i < nodes; i++) {
+      const y0 = b.base - i * seg;
+      const y1 = y0 - seg + 2.5;
+      const w = b.w * (1 - (i / nodes) * 0.45);
+      const x0 = at(y0);
+      const x1 = at(y1);
+      segs.push(`M${(x0 - w / 2).toFixed(1)},${y0.toFixed(1)} L${(x1 - w / 2).toFixed(1)},${y1.toFixed(1)} L${(x1 + w / 2).toFixed(1)},${y1.toFixed(1)} L${(x0 + w / 2).toFixed(1)},${y0.toFixed(1)} Z`);
+      rings.push(`M${(x1 - w * 0.75).toFixed(1)},${(y1 + 1).toFixed(1)} Q${x1.toFixed(1)},${(y1 + 3.5).toFixed(1)} ${(x1 + w * 0.75).toFixed(1)},${(y1 + 1).toFixed(1)}`);
+      if (i >= nodes * 0.3 && rand() < 0.85) {
+        const side = rand() < 0.5 ? -1 : 1;
+        const tx = x1 + side * (28 + rand() * 34);
+        const ty = y1 - 10 - rand() * 24;
+        twigs.push(`M${x1.toFixed(1)},${y1.toFixed(1)} Q${((x1 + tx) / 2).toFixed(1)},${(y1 - 6).toFixed(1)} ${tx.toFixed(1)},${ty.toFixed(1)}`);
+        const count = 3 + Math.floor(rand() * 3);
+        for (let k = 0; k < count; k++) {
+          // 竹葉往下垂：右邊的枝葉朝右下，左邊的朝左下
+          const a = side > 0 ? 18 + k * 22 + rand() * 14 : 162 - k * 22 - rand() * 14;
+          leaves.push({ x: +tx.toFixed(1), y: +ty.toFixed(1), a: Math.round(a), len: 30 + rand() * 22 });
+        }
+      }
+    }
+    const tx = at(b.top);
+    // 竹梢：幾片葉子從頂端往兩側垂下
+    for (let k = 0; k < 5; k++) leaves.push({ x: +tx.toFixed(1), y: b.top + 6, a: Math.round([20, 52, 128, 160, 92][k] + rand() * 10), len: 26 + rand() * 16 });
+    return { d: segs.join(' '), rings: rings.join(' '), twigs: twigs.join(' '), leaves, cls: `sway-${si % 3}`, op: [0.92, 0.78, 0.6, 0.5][si] };
+  });
+
+  // 垂枝：主枝＋幾根小枝，葉子一片片長在枝上
+  // 主枝加一點彎曲，不要直直一根
+  const main = sc.branch.map(([x, y, w], i, arr) => {
+    const t = i / (arr.length - 1);
+    return [x, y + Math.sin(t * Math.PI) * 14 - Math.sin(t * Math.PI * 2.2) * 6, w] as [number, number, number];
+  });
+  const limbs = [ribbon(main)];
+  const twigLeaves: Leaf[] = [];
+  for (let i = 2; i < main.length - 1; i++) {
+    const [x, y, w] = main[i];
+    const dx = -18 - rand() * 22;
+    const dy = 14 + rand() * 22;
+    limbs.push(ribbon([[x, y, w * 0.45], [x + dx * 0.5, y + dy * 0.6, w * 0.3], [x + dx, y + dy, 0.4]]));
+    // 小枝末端一叢三片，枝中間、主枝上各一兩片
+    for (let k = 0; k < 3; k++) twigLeaves.push({ x: +(x + dx).toFixed(1), y: +(y + dy).toFixed(1), a: Math.round(55 + k * 40 + rand() * 16), len: 22 + rand() * 10 });
+    twigLeaves.push({ x: +(x + dx * 0.5).toFixed(1), y: +(y + dy * 0.6).toFixed(1), a: Math.round(150 + rand() * 40), len: 20 + rand() * 8 });
+    twigLeaves.push({ x, y, a: Math.round(rand() < 0.5 ? 200 + rand() * 50 : 20 + rand() * 40), len: 20 + rand() * 8 });
+  }
+  const [ex, ey] = main[main.length - 1];
+  twigLeaves.push({ x: ex, y: ey, a: 150, len: 22 }, { x: ex, y: ey, a: 105, len: 20 });
+
+  return { stalks, limbs, twigLeaves };
+}
+
+const scenes = (['wide', 'tall'] as const).map((key, i) => ({ key, sc: SCENES[key], ...build(SCENES[key], 7 + i * 31) }));
 ---
 <div class="landscape" aria-hidden="true" data-landscape>
-  <div class="stage">
-    <div class="wash far"></div>
-    <div class="wash mid"></div>
-    <div class="fog-wrap fog-back-wrap"><div class="wash fog fog-back"></div></div>
-    <div class="wash near"></div>
-    <div class="wash water"></div>
+  {scenes.map(({ key, sc, stalks, limbs, twigLeaves }) => (
+    <div class={`scene scene-${key}`}>
+      <div class="wash far"></div>
+      <div class="wash water"></div>
+      <div class="wash fog mist"></div>
+      <div class="wash shore"></div>
+      <div class="cloud-wrap cw-a"><div class="wash cloud cloud-a"></div></div>
+      <div class="cloud-wrap cw-b"><div class="wash cloud cloud-b"></div></div>
 
-    <svg viewBox="0 0 1440 560" focusable="false">
-      <!-- 飛鳥：偶爾從遠山前飛過 -->
-      <g class="flock">
-        <g class="bird-move b1"><path class="bird" d="M-8,0 Q-4,-5 0,0 Q4,-5 8,0" /></g>
-        <g class="bird-move b2"><path class="bird" d="M-6,0 Q-3,-4 0,0 Q3,-4 6,0" /></g>
-        <g class="bird-move b3"><path class="bird" d="M-7,0 Q-3.5,-4.5 0,0 Q3.5,-4.5 7,0" /></g>
-      </g>
+      <svg class="objects" viewBox={`0 0 ${sc.W} ${sc.H}`} preserveAspectRatio={`${sc.align} slice`} focusable="false">
+        <g transform={`translate(${sc.birds[0]} ${sc.birds[1]})`}>
+          <g class="flock-move">
+            <path class="bird" d="M-7,0 Q-3.5,-4.5 0,0 Q3.5,-4.5 7,0" />
+            <path class="bird b2" d="M-20,9 Q-17,5 -14,9 Q-11,5 -8,9" />
+            <path class="bird b3" d="M10,-8 Q13,-12 16,-8 Q19,-12 22,-8" />
+          </g>
+        </g>
 
-      <!-- 左岸竹林：每根竹子各自輕輕搖 -->
-      <g class="bamboo">
-        {bamboo.map((b, i) => (
-          <g class={`sway sway-${i % 3}`}>
-            <path class="ink" d={stalk(b)} />
+        <g transform={`translate(${sc.pavilion.x} ${sc.pavilion.y}) scale(${sc.pavilion.s})`}>
+          <g class="ink pavilion">
+            <path d="M-62,-58 Q-50,-58 -40,-64 Q-20,-78 0,-92 Q20,-78 40,-64 Q50,-58 62,-58 Q52,-54 44,-54 L-44,-54 Q-52,-54 -62,-58 Z" />
+            <path d="M-1.2,-92 V-100 H1.2 V-92 Z" />
+            <circle cx="0" cy="-102" r="3" />
+            <path d="M-46,-54 H46 V-50 H-46 Z" />
+            <rect x="-40" y="-50" width="3.2" height="38" />
+            <rect x="37" y="-50" width="3.2" height="38" />
+            <rect x="-14" y="-50" width="2.2" height="38" opacity="0.6" />
+            <rect x="12" y="-50" width="2.2" height="38" opacity="0.6" />
+            <path class="line" d="M-40,-22 H40 M-40,-17 H40 M-26,-22 V-12 M-8,-22 V-12 M8,-22 V-12 M26,-22 V-12" />
+            <path d="M-54,-12 H66 V-8 H-54 Z" />
+            <rect x="-48" y="-8" width="2.4" height="12" />
+            <rect x="-14" y="-8" width="2.4" height="12" />
+            <rect x="22" y="-8" width="2.4" height="12" />
+            <rect x="58" y="-8" width="2.4" height="10" />
+          </g>
+          <g class="ink pavilion-reflect" transform="translate(0 6) scale(1 -0.6)">
+            <path d="M-62,-58 Q-50,-58 -40,-64 Q-20,-78 0,-92 Q20,-78 40,-64 Q50,-58 62,-58 Q52,-54 44,-54 L-44,-54 Q-52,-54 -62,-58 Z" />
+            <rect x="-40" y="-50" width="3.2" height="38" />
+            <rect x="37" y="-50" width="3.2" height="38" />
+            <path d="M-54,-12 H66 V-8 H-54 Z" />
+          </g>
+        </g>
+
+        <g transform={`translate(0 ${sc.boat.y})`}>
+          <g class="boat-move">
+            <g transform={`scale(${sc.boat.s})`}>
+              <g class="boat ink">
+                <path d="M-30,0 Q0,8 30,0 Q22,-1.5 0,-0.8 Q-22,-1.5 -30,0 Z" />
+                <path d="M-9,-1 Q-8,-9 -4.5,-10.5 Q-1.5,-9 -1.5,-1 Z" />
+                <path d="M-11.5,-11 Q-5,-16 1.5,-11 Z" />
+                <path class="line" d="M-3,-8 L20,9" />
+              </g>
+              <ellipse class="wake" cx="0" cy="6" rx="26" ry="2" />
+              <ellipse class="wake w2" cx="0" cy="6" rx="26" ry="2" />
+            </g>
+          </g>
+        </g>
+
+        {sc.drops.map(([x, y], i) => (
+          <g class={`fall f${i}`} transform={`translate(${x} ${y})`}>
+            <g class="drop"><path class="leaf" d={leafPath(20, 6)} transform="translate(-10 0)" /></g>
+            <g class="splash">
+              {[1, 2, 3, 4, 5].map((k) => <ellipse class={`ring k${k}`} cx="0" cy="0" rx="9" ry="2.4" />)}
+            </g>
           </g>
         ))}
-        <g class="sway sway-1">
-          {bambooLeaves.map((l) => (
-            <path class="ink bamboo-leaf" d={`M0,0 C${l.len * 0.25},-3.2 ${l.len * 0.7},-2.4 ${l.len},0 C${l.len * 0.7},2.4 ${l.len * 0.25},3.2 0,0 Z`} transform={`translate(${l.x} ${l.y}) rotate(${l.a})`} />
+
+        <g class="branch">
+          {limbs.map((d) => <path class="ink" d={d} />)}
+          {twigLeaves.map((l) => <path class="leaf" d={leafPath(l.len, l.len * 0.3)} transform={`translate(${l.x} ${l.y}) rotate(${l.a})`} />)}
+        </g>
+
+        <g class="bamboo">
+          {stalks.map((s) => (
+            <g class={`sway ${s.cls}`} opacity={s.op}>
+              <path class="ink" d={s.d} />
+              <path class="line node" d={s.rings} />
+              <path class="line twig" d={s.twigs} />
+              {s.leaves.map((l) => <path class="ink" d={leafPath(l.len, l.len * 0.13)} transform={`translate(${l.x} ${l.y}) rotate(${l.a})`} />)}
+            </g>
           ))}
         </g>
-      </g>
+      </svg>
 
-      <!-- 水榭：立在右岸水邊的木樁上 -->
-      <g class="ink pavilion" transform="translate(1214 438)">
-        <path d="M-58,-62 Q-30,-70 0,-86 Q30,-70 58,-62 Q46,-64 40,-60 L-40,-60 Q-46,-64 -58,-62 Z" />
-        <path d="M-44,-60 H44 V-56 H-44 Z" />
-        <rect x="-38" y="-56" width="3" height="40" />
-        <rect x="35" y="-56" width="3" height="40" />
-        <rect x="-1.5" y="-56" width="3" height="40" opacity="0.55" />
-        <path d="M-38,-26 H38 M-38,-21 H38" class="rail" />
-        <path d="M-52,-16 H60 V-12 H-52 Z" />
-        <rect x="-46" y="-12" width="2.4" height="14" />
-        <rect x="-10" y="-12" width="2.4" height="14" />
-        <rect x="26" y="-12" width="2.4" height="14" />
-        <rect x="54" y="-12" width="2.4" height="12" />
-      </g>
-
-      <!-- 水榭的倒影 -->
-      <g class="ink pavilion-reflect" transform="translate(1214 440) scale(1 -0.7)">
-        <path d="M-58,-62 Q-30,-70 0,-86 Q30,-70 58,-62 Q46,-64 40,-60 L-40,-60 Q-46,-64 -58,-62 Z" />
-        <rect x="-38" y="-56" width="3" height="40" />
-        <rect x="35" y="-56" width="3" height="40" />
-        <path d="M-52,-16 H60 V-12 H-52 Z" />
-        <rect x="-46" y="-12" width="2.4" height="14" />
-        <rect x="26" y="-12" width="2.4" height="14" />
-      </g>
-
-      <!-- 右岸老樹：樹枝伸到水面上，整株慢慢搖 -->
-      <g class="tree">
-        {treeLimbs.map((d) => <path class="ink" d={d} />)}
-        {foliage.map((f) => (
-          <ellipse class="ink" cx={f.x} cy={f.y} rx={f.rx} ry={+(f.rx * 0.55).toFixed(1)} opacity={f.op} transform={`rotate(${f.rot} ${f.x} ${f.y})`} />
-        ))}
-      </g>
-
-      <!-- 小船：漁人在湖上來回慢划 -->
-      <g class="boat-move">
-        <g class="boat ink">
-          <path d="M-50,0 Q0,13 50,0 Q38,-2 0,-1 Q-38,-2 -50,0 Z" />
-          <path d="M-14,-1 Q-12,-13 -7,-15 Q-2,-13 -2,-1 Z" />
-          <path d="M-17,-16 Q-7,-24 3,-16 Z" />
-          <path class="oar" d="M-4,-12 L30,14" />
-        </g>
-        <ellipse class="wake w1" cx="0" cy="9" rx="44" ry="3" />
-        <ellipse class="wake w2" cx="0" cy="9" rx="44" ry="3" />
-      </g>
-
-      <!-- 水面反光 -->
-      {glints.map(([x, y, len], i) => (
-        <rect class={`glint g${i % 3}`} x={x} y={y} width={len} height="1.4" rx="0.7" />
-      ))}
-
-      <!-- 落葉：從枝頭飄下，落進水面泛起漣漪，再慢慢沉下去 -->
-      {drops.map((x, i) => (
-        <g transform={`translate(${x} ${DROP_Y + (i % 2) * 6})`}>
-          <g class={`drop d${i}`}>
-            <path class="ink" d="M0,-6 C5,-3 6,3 0,7 C-6,3 -5,-3 0,-6 Z" />
-          </g>
-          <ellipse class={`ring r${i}`} cx="12" cy={WATER + 32 - DROP_Y - (i % 2) * 6} rx="16" ry="3.4" />
-          <ellipse class={`ring ring2 r${i}`} cx="12" cy={WATER + 32 - DROP_Y - (i % 2) * 6} rx="16" ry="3.4" />
-        </g>
-      ))}
-    </svg>
-
-    <div class="fog-wrap fog-front-wrap"><div class="wash fog fog-front"></div></div>
-    <!-- 整片雲霧（左右兩半）：一開始蓋住山水，往下捲動時向兩側散開 -->
-    <div class="curtain curtain-l"><div class="wash fog fog-l"></div></div>
-    <div class="curtain curtain-r"><div class="wash fog fog-r"></div></div>
-  </div>
+      <div class="curtain curtain-l"><div class="wash fog veil-l"></div></div>
+      <div class="curtain curtain-r"><div class="wash fog veil-r"></div></div>
+    </div>
+  ))}
 </div>
 
 <script>
-  // 捲動：0（頁面頂端）→ 1（捲過開頭區），霧向兩側散開、遠山下沉
+  // 捲動：0（頁面頂端）→ 1（捲過大半個開頭區），雲霧散開、遠山下沉
   const root = document.querySelector<HTMLElement>('[data-landscape]');
   if (root && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
     const hero = root.closest<HTMLElement>('.hero');
@@ -201,8 +242,7 @@ const glints = [
     const update = () => {
       ticking = false;
       const h = hero?.offsetHeight || innerHeight;
-      const p = Math.min(1, Math.max(0, scrollY / (h * 0.7)));
-      root.style.setProperty('--p', p.toFixed(3));
+      root.style.setProperty('--p', Math.min(1, Math.max(0, scrollY / (h * 0.6))).toFixed(3));
     };
     addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
     update();
@@ -211,164 +251,165 @@ const glints = [
 
 <style>
   .landscape {
-    /* 電腦：寬度撐滿、等比例，貼齊開頭區底部 */
-    position: absolute; inset: auto 0 0 0; aspect-ratio: 1440 / 560;
-    pointer-events: none; z-index: 0; color: var(--ink);
-    --p: 0;
-    --far: 0.3; --mid: 0.42; --near: 0.78; --water: 0.85; --fogs: 0.92;
+    position: absolute; inset: 0; z-index: 0; pointer-events: none;
+    color: var(--ink); --p: 0;
+    --far: 0.42; --water: 0.6; --shore: 0.72; --cloud: 0.5; --objects: 1;
+    --leaf: #6f7f5f;
   }
-  :global(:root[data-theme="dark"]) .landscape { --far: 0.22; --mid: 0.3; --near: 0.5; --water: 0.6; }
+  :global(:root[data-theme="dark"]) .landscape { --far: 0.3; --water: 0.42; --shore: 0.5; --cloud: 0.2; --objects: 0.75; --leaf: #8d9d7c; }
   @media (prefers-color-scheme: dark) {
-    :global(:root:not([data-theme="light"])) .landscape { --far: 0.22; --mid: 0.3; --near: 0.5; --water: 0.6; }
+    :global(:root:not([data-theme="light"])) .landscape { --far: 0.3; --water: 0.42; --shore: 0.5; --cloud: 0.2; --objects: 0.75; --leaf: #8d9d7c; }
   }
-  .stage { position: absolute; inset: 0; }
-  /* 手機、平板：畫面靠右（水榭、老樹、落葉那一側） */
-  @media (max-width: 59.99rem) {
-    /* 排在文字後面、撐滿剩下的高度；往上縮一點，讓天空的留白墊在文字下 */
-    .landscape {
-      position: relative; inset: auto; order: 1; aspect-ratio: auto;
-      flex: 1 1 auto; min-height: 20rem; margin-top: -5rem;
-    }
-    /* 讓水榭、老樹、小船都在畫面裡 */
-    .stage { inset: 0 0 0 auto; height: 100%; aspect-ratio: 1440 / 560; translate: 4% 0; }
-  }
-  .stage > * { position: absolute; inset: 0; }
-  svg { width: 100%; height: 100%; display: block; overflow: visible; }
 
-  /* 墨色遮罩：mask 決定形狀，背景色決定墨或霧 */
+  /* 依畫面比例選構圖：直的用 tall，橫的用 wide */
+  .scene { position: absolute; inset: 0; }
+  .scene-tall { display: none; }
+  @media (max-aspect-ratio: 1/1) {
+    .scene-wide { display: none; }
+    .scene-tall { display: block; }
+  }
+  .scene > *, .cloud-wrap > *, .curtain > * { position: absolute; inset: 0; }
+  /* 會左右飄的雲霧做得比畫面寬一些，飄動時才不會露出邊界 */
+  .cloud-wrap > *, .curtain > * { inset: 0 -12%; }
+  svg { width: 100%; height: 100%; display: block; }
+
+  /* 墨色遮罩：mask 決定形狀、背景色決定是墨還是霧；位置要和 SVG 的 preserveAspectRatio 一致 */
   .wash {
     background: var(--ink);
-    -webkit-mask-size: 100% 100%; mask-size: 100% 100%;
+    -webkit-mask-size: cover; mask-size: cover;
     -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+    -webkit-mask-position: center; mask-position: center;
   }
-  .fog { background: var(--paper); }
-  .far { -webkit-mask-image: url('../assets/landscape/far.webp'); mask-image: url('../assets/landscape/far.webp'); opacity: var(--far); }
-  .mid { -webkit-mask-image: url('../assets/landscape/mid.webp'); mask-image: url('../assets/landscape/mid.webp'); opacity: var(--mid); }
-  .near { -webkit-mask-image: url('../assets/landscape/near.webp'); mask-image: url('../assets/landscape/near.webp'); opacity: var(--near); }
-  .water { -webkit-mask-image: url('../assets/landscape/water.webp'); mask-image: url('../assets/landscape/water.webp'); opacity: var(--water); }
-  .fog-back { -webkit-mask-image: url('../assets/landscape/fog-back.webp'); mask-image: url('../assets/landscape/fog-back.webp'); }
-  .fog-front { -webkit-mask-image: url('../assets/landscape/fog-front.webp'); mask-image: url('../assets/landscape/fog-front.webp'); }
-  .fog-l { -webkit-mask-image: url('../assets/landscape/fog-l.webp'); mask-image: url('../assets/landscape/fog-l.webp'); }
-  .fog-r { -webkit-mask-image: url('../assets/landscape/fog-r.webp'); mask-image: url('../assets/landscape/fog-r.webp'); }
-  /* 雲霧平常半透明，山水隱約可見；捲動時（--p 0 → 1）往兩側散開、變淡 */
-  .curtain { opacity: calc(1 - var(--p)); }
-  .curtain > .fog { opacity: 0.62; }
-  /* 手機畫面小，霧淡一點，山水才看得清楚 */
-  @media (max-width: 59.99rem) { .curtain > .fog { opacity: 0.42; } }
-  .curtain-l { translate: calc(var(--p) * -60%) 0; }
-  .curtain-r { translate: calc(var(--p) * 60%) 0; }
-  .fog-wrap { opacity: var(--fogs); }
+  .scene-tall .wash { -webkit-mask-position: center top; mask-position: center top; }
+  .fog { background: var(--wash, var(--paper)); }
+
+  .far { opacity: var(--far); }
+  .water { opacity: var(--water); }
+  .shore { opacity: var(--shore); }
+  .cloud { opacity: var(--cloud); }
+  .mist { opacity: 0.85; }
+  .objects { opacity: var(--objects); }
+  .scene-wide .far { -webkit-mask-image: url('../assets/landscape/wide-far.webp'); mask-image: url('../assets/landscape/wide-far.webp'); }
+  .scene-wide .water { -webkit-mask-image: url('../assets/landscape/wide-water.webp'); mask-image: url('../assets/landscape/wide-water.webp'); }
+  .scene-wide .mist { -webkit-mask-image: url('../assets/landscape/wide-mist.webp'); mask-image: url('../assets/landscape/wide-mist.webp'); }
+  .scene-wide .shore { -webkit-mask-image: url('../assets/landscape/wide-shore.webp'); mask-image: url('../assets/landscape/wide-shore.webp'); }
+  .scene-wide .cloud-a { -webkit-mask-image: url('../assets/landscape/wide-cloud-a.webp'); mask-image: url('../assets/landscape/wide-cloud-a.webp'); }
+  .scene-wide .cloud-b { -webkit-mask-image: url('../assets/landscape/wide-cloud-b.webp'); mask-image: url('../assets/landscape/wide-cloud-b.webp'); }
+  .scene-wide .veil-l { -webkit-mask-image: url('../assets/landscape/wide-veil-l.webp'); mask-image: url('../assets/landscape/wide-veil-l.webp'); }
+  .scene-wide .veil-r { -webkit-mask-image: url('../assets/landscape/wide-veil-r.webp'); mask-image: url('../assets/landscape/wide-veil-r.webp'); }
+  .scene-tall .far { -webkit-mask-image: url('../assets/landscape/tall-far.webp'); mask-image: url('../assets/landscape/tall-far.webp'); }
+  .scene-tall .water { -webkit-mask-image: url('../assets/landscape/tall-water.webp'); mask-image: url('../assets/landscape/tall-water.webp'); }
+  .scene-tall .mist { -webkit-mask-image: url('../assets/landscape/tall-mist.webp'); mask-image: url('../assets/landscape/tall-mist.webp'); }
+  .scene-tall .shore { -webkit-mask-image: url('../assets/landscape/tall-shore.webp'); mask-image: url('../assets/landscape/tall-shore.webp'); }
+  .scene-tall .cloud-a { -webkit-mask-image: url('../assets/landscape/tall-cloud-a.webp'); mask-image: url('../assets/landscape/tall-cloud-a.webp'); }
+  .scene-tall .cloud-b { -webkit-mask-image: url('../assets/landscape/tall-cloud-b.webp'); mask-image: url('../assets/landscape/tall-cloud-b.webp'); }
+  .scene-tall .veil-l { -webkit-mask-image: url('../assets/landscape/tall-veil-l.webp'); mask-image: url('../assets/landscape/tall-veil-l.webp'); }
+  .scene-tall .veil-r { -webkit-mask-image: url('../assets/landscape/tall-veil-r.webp'); mask-image: url('../assets/landscape/tall-veil-r.webp'); }
 
   /* SVG 物件 */
   .ink { fill: var(--ink); }
-  .bamboo { opacity: 0.62; }
-  /* 竹林在最左邊；畫面不夠寬時會擋到文字，所以只在寬螢幕出現 */
-  @media (max-width: 84.99rem) { .bamboo { display: none; } }
-  .tree { opacity: 0.7; }
-  .pavilion { opacity: 0.72; }
-  .pavilion-reflect { opacity: 0.12; }
-  .boat-move { opacity: 0.75; }
-  .twig, .rail, .oar { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; }
-  .rail { stroke-width: 1.4; }
-  .oar { stroke-width: 1.6; }
-  .bird { fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-linecap: round; opacity: 0.55; }
-  .flock { opacity: 0; transform-box: view-box; }
-  .wake, .ring { fill: none; stroke: var(--ink); stroke-width: 1; opacity: 0; }
-  .glint { fill: var(--paper); opacity: 0.5; }
+  .leaf { fill: var(--leaf); opacity: 0.85; }
+  .line { fill: none; stroke: var(--ink); stroke-width: 1.4; stroke-linecap: round; }
+  .node { stroke-width: 2; opacity: 0.8; }
+  .twig { stroke-width: 1.2; }
+  .pavilion { opacity: 0.78; }
+  .pavilion-reflect { opacity: 0.1; }
+  .bird { fill: none; stroke: var(--ink); stroke-width: 1.4; stroke-linecap: round; opacity: 0.5; }
+  .flock-move { opacity: 0; }
+  .wake, .ring { fill: none; stroke: var(--ink); stroke-width: 1; vector-effect: non-scaling-stroke; opacity: 0; }
   .drop { opacity: 0; }
-  .boat-move { transform: translate(900px, 468px); }
 
-  .sway, .tree, .boat, .drop, .ring, .wake, .bird, .glint { transform-box: fill-box; }
+  /* 各構圖的落下距離、小船航線、飛鳥航線（單位是畫面座標） */
+  .scene-wide { --fall: 352px; --row-from: 430px; --row-to: 820px; --fly-x: 600px; --fly-y: -104px; }
+  .scene-tall { --fall: 900px; --row-from: 230px; --row-to: 560px; --fly-x: 360px; --fly-y: -120px; }
+  .boat-move { transform: translateX(calc((var(--row-from) + var(--row-to)) / 2)); }
+
+  .sway, .branch, .boat, .drop, .ring, .wake, .bird { transform-box: fill-box; }
   .sway { transform-origin: 50% 100%; }
-  .tree { transform-origin: 100% 100%; }
-  .boat, .drop, .ring, .wake, .glint { transform-origin: center; }
-  .bird { transform-origin: center; }
+  .branch { transform-origin: 100% 0; }
+  .boat, .drop, .ring, .wake, .bird { transform-origin: center; }
+  /* 漣漪中心：葉子落水的位置 */
+  .splash { transform: translate(14px, var(--fall)); }
 
-  /* 往下捲：霧往兩側散去、遠山下沉 */
-  .far { translate: 0 calc(var(--p) * 60px); }
-  .mid { translate: 0 calc(var(--p) * 32px); }
-  .fog-back-wrap { translate: calc(var(--p) * -420px) 0; opacity: calc(var(--fogs) * (1 - var(--p))); }
-  .fog-front-wrap { translate: calc(var(--p) * 420px) 0; opacity: calc(var(--fogs) * (1 - var(--p))); }
+  /* 往下捲：紙色雲霧向兩側散開、墨色雲氣淡去、遠山下沉 */
+  .curtain { opacity: calc(1 - var(--p)); }
+  .curtain > .fog { opacity: 0.32; }
+  .curtain-l { translate: calc(var(--p) * -60%) 0; }
+  .curtain-r { translate: calc(var(--p) * 60%) 0; }
+  .cloud-wrap { opacity: calc(1 - var(--p) * 0.8); }
+  .cw-a { translate: calc(var(--p) * -30%) 0; }
+  .cw-b { translate: calc(var(--p) * 30%) 0; }
+  .far { translate: 0 calc(var(--p) * 40px); }
 
   @media (prefers-reduced-motion: no-preference) {
-    /* 開場：整片雲霧散開，山水慢慢浮現 */
-    /* 開場：雲霧先濃濃蓋住，再慢慢退到半透明 */
-    :global(html.js) .curtain > .fog { animation: ls-veil-in 3.6s 0.1s cubic-bezier(0.3, 0.6, 0.2, 1) both, ls-drift-c 34s 3.7s ease-in-out infinite alternate; }
-    :global(html.js) .curtain-r > .fog { animation-name: ls-veil-in, ls-drift-d; }
-    :global(html.js) .far, :global(html.js) .mid { animation: ls-settle 3.6s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+    /* 開場：先是一張紙，墨色雲氣從下方浮起，接著整幅畫淡淡浮現 */
+    :global(html.js) .cloud-wrap { animation: ls-cloud-in 1.8s 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
+    :global(html.js) .far, :global(html.js) .water, :global(html.js) .mist, :global(html.js) .shore,
+    :global(html.js) .objects, :global(html.js) .curtain { animation: ls-appear 2s 1.6s ease-out backwards; }
 
-    .fog-back { animation: ls-drift-a 38s ease-in-out infinite alternate; }
-    .fog-front { animation: ls-drift-b 30s ease-in-out infinite alternate; }
-    .water { animation: ls-lap 9s ease-in-out infinite alternate; }
-    .sway-0 { animation: ls-sway 7s ease-in-out infinite alternate; }
-    .sway-1 { animation: ls-sway 8.5s -3s ease-in-out infinite alternate; }
-    .sway-2 { animation: ls-sway 6.2s -1.5s ease-in-out infinite alternate; }
-    .tree { animation: ls-tree 11s ease-in-out infinite alternate; }
-    .boat-move { animation: ls-row 70s ease-in-out infinite alternate; }
-    .boat { animation: ls-bob 5s ease-in-out infinite; }
-    .wake { animation: ls-wake 5s ease-out infinite; }
-    .w2 { animation-delay: -2.5s; }
-    .glint { animation: ls-glint 6s ease-in-out infinite; }
-    .g1 { animation-duration: 7.5s; animation-delay: -2s; }
-    .g2 { animation-duration: 5.2s; animation-delay: -4s; }
-    .flock { animation: ls-flock 40s 3s linear infinite; }
+    .cloud-a { animation: ls-drift-a 40s ease-in-out infinite alternate; }
+    .cloud-b { animation: ls-drift-b 31s ease-in-out infinite alternate; }
+    .veil-l { animation: ls-drift-b 36s ease-in-out infinite alternate; }
+    .veil-r { animation: ls-drift-a 44s ease-in-out infinite alternate; }
+    .sway-0 { animation: ls-sway 6.5s ease-in-out infinite alternate; }
+    .sway-1 { animation: ls-sway 8s -3s ease-in-out infinite alternate; }
+    .sway-2 { animation: ls-sway 5.8s -1.4s ease-in-out infinite alternate; }
+    .branch { animation: ls-branch 7s ease-in-out infinite alternate; }
+    .boat-move { animation: ls-row 64s ease-in-out infinite alternate; }
+    .boat { animation: ls-bob 4.6s ease-in-out infinite; }
+    .wake { animation: ls-wake 4.6s ease-out infinite; }
+    .w2 { animation-delay: -2.3s; }
+    .flock-move { animation: ls-flock 36s 5s linear infinite; }
     .bird { animation: ls-flap 0.7s ease-in-out infinite alternate; }
-    .b2 .bird { animation-duration: 0.62s; }
-    .b3 .bird { animation-duration: 0.78s; }
-    .drop { animation: ls-drop 24s linear infinite; }
-    .ring { animation: ls-ring 24s ease-out infinite; }
-    .ring2 { animation-name: ls-ring2; }
-    .d1, .r1 { animation-delay: 6s; }
-    .d2, .r2 { animation-delay: 12s; }
-    .d3, .r3 { animation-delay: 18s; }
-    .d0, .r0 { animation-delay: 2s; }
+    .b2 { animation-duration: 0.6s; }
+    .b3 { animation-duration: 0.8s; }
+
+    /* 每 6 秒落一片葉子；同一片葉子的五圈漣漪依序晚一點出現 */
+    .f0 { --d: 3s; }
+    .f1 { --d: 9s; }
+    .f2 { --d: 15s; }
+    .f3 { --d: 21s; }
+    .drop { animation: ls-drop 24s var(--d) linear infinite; }
+    .ring { animation: ls-ring 24s calc(var(--d) + var(--k)) ease-out infinite; }
+    .k1 { --k: 0s; }
+    .k2 { --k: 0.35s; }
+    .k3 { --k: 0.7s; }
+    .k4 { --k: 1.05s; }
+    .k5 { --k: 1.4s; }
   }
 
-  /* 開場時雲霧整片蓋住，退回平常的濃度 */
-  @keyframes ls-veil-in { from { opacity: 1; transform: scale(1.06); } }
-  @keyframes ls-drift-c { from { transform: translateX(0); } to { transform: translateX(-40px); } }
-  @keyframes ls-drift-d { from { transform: translateX(0); } to { transform: translateX(40px); } }
-  @keyframes ls-settle { from { transform: translateY(18px); } to { transform: none; } }
-  @keyframes ls-drift-a { from { transform: translateX(-50px); } to { transform: translateX(70px); } }
-  @keyframes ls-drift-b { from { transform: translateX(60px); } to { transform: translateX(-60px); } }
-  @keyframes ls-lap { from { transform: scale(1.004, 1); } to { transform: scale(1.012, 1.012); } }
-  @keyframes ls-sway { from { transform: rotate(-1.6deg); } to { transform: rotate(1.8deg); } }
-  @keyframes ls-tree { from { transform: rotate(-0.6deg); } to { transform: rotate(0.9deg); } }
-  @keyframes ls-row { from { transform: translate(700px, 470px); } to { transform: translate(1060px, 474px); } }
-  @keyframes ls-bob { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(2px) rotate(-1.5deg); } }
-  @keyframes ls-wake { 0% { opacity: 0.3; transform: scale(0.6); } 100% { opacity: 0; transform: scale(1.6); } }
-  @keyframes ls-glint { 0%, 100% { opacity: 0.08; transform: translateX(-6px) scaleX(0.7); } 50% { opacity: 0.7; transform: translateX(6px) scaleX(1); } }
+  @keyframes ls-cloud-in { from { opacity: 0; transform: translateY(40px); } }
+  @keyframes ls-appear { from { opacity: 0; } }
+  @keyframes ls-drift-a { from { transform: translateX(-30px); } to { transform: translateX(50px); } }
+  @keyframes ls-drift-b { from { transform: translateX(40px); } to { transform: translateX(-40px); } }
+  @keyframes ls-sway { from { transform: rotate(-0.9deg); } to { transform: rotate(1.1deg); } }
+  @keyframes ls-branch { from { transform: rotate(-1.2deg); } to { transform: rotate(1.4deg); } }
+  @keyframes ls-row { from { transform: translateX(var(--row-from)); } to { transform: translateX(var(--row-to)); } }
+  @keyframes ls-bob { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(1.5px) rotate(-1.5deg); } }
+  @keyframes ls-wake { 0% { opacity: 0.35; transform: scale(0.6); } 100% { opacity: 0; transform: scale(1.7); } }
   @keyframes ls-flock {
-    0% { opacity: 0; transform: translate(560px, 250px) scale(1); }
-    3% { opacity: 1; }
-    30% { opacity: 0.8; transform: translate(900px, 150px) scale(0.6); }
-    36%, 100% { opacity: 0; transform: translate(990px, 126px) scale(0.45); }
+    0% { opacity: 0; transform: translate(0, 0) scale(1); }
+    4% { opacity: 1; }
+    34% { opacity: 0.7; transform: translate(calc(var(--fly-x) * 0.85), calc(var(--fly-y) * 0.85)) scale(0.6); }
+    40%, 100% { opacity: 0; transform: translate(var(--fly-x), var(--fly-y)) scale(0.45); }
   }
-  .b1 { transform: translate(0, 0); }
-  .b2 { transform: translate(-26px, 12px); }
-  .b3 { transform: translate(-46px, -6px); }
   @keyframes ls-flap { from { transform: scaleY(1); } to { transform: scaleY(-0.5); } }
 
-  /* 落葉：24 秒一輪。0–30% 從枝頭盤旋落下，30% 碰到水面，之後漂著、慢慢沉下去 */
+  /* 一輪 24 秒：0–30% 從枝頭盤旋飄落，30% 落到水面，之後漂著、慢慢沉下 */
   @keyframes ls-drop {
     0% { opacity: 0; transform: translate(0, 0) rotate(0); }
-    3% { opacity: 0.75; }
-    10% { transform: translate(14px, 32px) rotate(80deg); }
-    18% { transform: translate(-6px, 74px) rotate(170deg); }
-    25% { transform: translate(16px, 112px) rotate(250deg); }
-    30% { opacity: 0.75; transform: translate(12px, 140px) rotate(290deg) scaleY(0.55); }
-    50% { opacity: 0.45; transform: translate(26px, 142px) rotate(300deg) scaleY(0.5); }
-    62% { opacity: 0; transform: translate(32px, 148px) rotate(304deg) scale(0.6, 0.3); }
-    100% { opacity: 0; transform: translate(32px, 148px) rotate(304deg) scale(0.6, 0.3); }
+    2% { opacity: 0.9; }
+    8% { transform: translate(18px, calc(var(--fall) * 0.18)) rotate(70deg); }
+    15% { transform: translate(-10px, calc(var(--fall) * 0.42)) rotate(160deg); }
+    22% { transform: translate(22px, calc(var(--fall) * 0.7)) rotate(240deg); }
+    30% { opacity: 0.9; transform: translate(14px, var(--fall)) rotate(300deg) scaleY(0.6); }
+    48% { opacity: 0.7; transform: translate(24px, calc(var(--fall) + 2px)) rotate(316deg) scaleY(0.55); }
+    62% { opacity: 0; transform: translate(28px, calc(var(--fall) + 6px)) rotate(320deg) scale(0.6, 0.3); }
+    100% { opacity: 0; transform: translate(28px, calc(var(--fall) + 6px)) rotate(320deg) scale(0.6, 0.3); }
   }
   @keyframes ls-ring {
-    0%, 29.5% { opacity: 0; transform: scale(0.15); }
-    31% { opacity: 0.6; }
-    48%, 100% { opacity: 0; transform: scale(2.6); }
-  }
-  @keyframes ls-ring2 {
-    0%, 32% { opacity: 0; transform: scale(0.15); }
-    34% { opacity: 0.4; }
-    55%, 100% { opacity: 0; transform: scale(3.4); }
+    0%, 29.9% { opacity: 0; transform: scale(0.2); }
+    30.5% { opacity: 0.55; }
+    50%, 100% { opacity: 0; transform: scale(6); }
   }
 </style>
