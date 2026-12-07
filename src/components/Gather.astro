@@ -30,7 +30,7 @@ const { word } = Astro.props;
 
     const build = () => {
       const r = canvas.getBoundingClientRect();
-      W = r.width; H = r.height; dpr = Math.min(1.5, devicePixelRatio || 1);
+      W = r.width; H = r.height; dpr = Math.min(2, devicePixelRatio || 1);
       canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
       family = getComputedStyle(canvas).fontFamily || 'serif';
       // 先把字形畫在一張看不見的小畫布上，取樣出每個小字要去的位置
@@ -47,7 +47,8 @@ const { word } = Astro.props;
       const total = chars.length * size + (chars.length - 1) * gap;
       chars.forEach((c, i) => o.fillText(c, W / 2 - total / 2 + size / 2 + i * (size + gap), H / 2));
       const data = o.getImageData(0, 0, off.width, off.height).data;
-      // 取樣間距：小字最多約 480 個（太多手機會卡），不夠清楚時才加密
+      // 取樣間距：照字的大小取（字越大取得越疏），小字要夠密，字形才讀得出來；
+      // 上限 2200 個只是保險（小字都預先畫好，貼圖很快，這個數量手機也順）
       const sample = (st: number) => {
         const out: [number, number][] = [];
         for (let y = 0; y < off.height; y += st) {
@@ -59,7 +60,7 @@ const { word } = Astro.props;
       };
       let step = Math.max(3, Math.round(size / 34));
       let pts = sample(step);
-      while (pts.length > 480) pts = sample(++step);
+      while (pts.length > 2200) pts = sample(++step);
       seed = 20261207;
       parts = pts.map(([tx, ty]) => ({
         // 散開時：一條橫向的雲帶，上下有些參差
@@ -73,7 +74,7 @@ const { word } = Astro.props;
     const ease = (t: number) => (t < 0 ? 0 : t > 1 ? 1 : 1 - Math.pow(1 - t, 3));
 
     // 每個字先畫成小圖（依目前的顏色，分四種濃淡），畫面上只貼圖、不逐字改透明度，手機也順
-    const SPRITE = 40;
+    const SPRITE = 48;
     const LEVELS = [0.3, 0.55, 0.8, 1];
     let sprites = new Map<string, HTMLCanvasElement[]>();
     let spriteColor = '';
@@ -111,7 +112,9 @@ const { word } = Astro.props;
         const s = p.ss + (p.ts - p.ss) * t;
         const a = p.sa + (1 - p.sa) * t;
         const img = sprites.get(p.ch)?.[a > 0.9 ? 3 : a > 0.67 ? 2 : a > 0.42 ? 1 : 0];
-        if (img) ctx.drawImage(img, x - s / 2, y - s / 2, s, s);
+        // 小圖裡的字只佔八成，貼的時候放大一點，字的大小才和原本一樣、彼此靠得夠近
+        const z = s * 1.22;
+        if (img) ctx.drawImage(img, x - z / 2, y - z / 2, z, z);
       }
     };
 
