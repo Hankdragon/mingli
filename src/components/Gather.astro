@@ -47,7 +47,9 @@ const { word } = Astro.props;
       const total = chars.length * size + (chars.length - 1) * gap;
       chars.forEach((c, i) => o.fillText(c, W / 2 - total / 2 + size / 2 + i * (size + gap), H / 2));
       const data = o.getImageData(0, 0, off.width, off.height).data;
-      const step = Math.max(3, Math.round(size / 34));
+      // 小字的格距固定在 3–4px：手機上小字小到連成一片、字形清楚；電腦的「易善堂」比較大，
+      // 若照比例放大小字，每個小字變成看得到筆畫的細線，整個字就顯得稀疏。所以電腦也用一樣細的小字，只是數量多。
+      const step = W < 700 ? 3 : 4;
       const pts: [number, number][] = [];
       for (let y = 0; y < off.height; y += step) {
         for (let x = 0; x < off.width; x += step) {
@@ -65,24 +67,54 @@ const { word } = Astro.props;
     };
 
     const ease = (t: number) => (t < 0 ? 0 : t > 1 ? 1 : 1 - Math.pow(1 - t, 3));
+    // 每個小字先畫成一張小圖（依目前顏色、分四種濃淡），之後只貼圖：小字有幾千個也不會卡
+    const SPRITE = 32;
+    const LEVELS = [0.35, 0.6, 0.85, 1];
+    let sprites = new Map<string, HTMLCanvasElement[]>();
+    let spriteColor = '';
+    const makeSprites = () => {
+      const color = getComputedStyle(canvas).color;
+      if (color === spriteColor) return;
+      spriteColor = color;
+      sprites = new Map();
+      for (const ch of new Set(CHARS)) {
+        sprites.set(ch, LEVELS.map((a) => {
+          const c = document.createElement('canvas');
+          c.width = c.height = SPRITE;
+          const g = c.getContext('2d');
+          if (g) {
+            g.globalAlpha = a;
+            g.fillStyle = color;
+            g.font = `${SPRITE}px ${family}`;
+            g.textAlign = 'center'; g.textBaseline = 'middle';
+            g.fillText(ch, SPRITE / 2, SPRITE / 2);
+          }
+          return c;
+        }));
+      }
+    };
+
     const draw = () => {
+      makeSprites();
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, W, H);
-      ctx.fillStyle = getComputedStyle(canvas).color;
-      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       for (const p of parts) {
         // 每個小字晚一點點出發，聚合時有先有後
         const t = ease((q - p.d * (1 - q) * 0.6) / (1 - p.d * 0.3));
         const x = p.sx + (p.tx - p.sx) * t;
         const y = p.sy + (p.ty - p.sy) * t;
         const s = p.ss + (p.ts - p.ss) * t;
-        ctx.globalAlpha = p.sa + (1 - p.sa) * t;
-        ctx.font = `${s.toFixed(1)}px ${family}`;
+        const a = p.sa + (1 - p.sa) * t;
+        const img = sprites.get(p.ch)?.[a > 0.92 ? 3 : a > 0.72 ? 2 : a > 0.47 ? 1 : 0];
+        if (!img) continue;
         const rot = p.sr * (1 - t);
-        if (rot) { ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.fillText(p.ch, 0, 0); ctx.restore(); }
-        else ctx.fillText(p.ch, x, y);
+        if (rot > 0.01 || rot < -0.01) {
+          const c = Math.cos(rot), n = Math.sin(rot);
+          ctx.setTransform(c * dpr, n * dpr, -n * dpr, c * dpr, x * dpr, y * dpr);
+          ctx.drawImage(img, -s / 2, -s / 2, s, s);
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        } else ctx.drawImage(img, x - s / 2, y - s / 2, s, s);
       }
-      ctx.globalAlpha = 1;
     };
 
     const tick = () => {
@@ -105,10 +137,13 @@ const { word } = Astro.props;
     let rt = 0;
     addEventListener('resize', () => { clearTimeout(rt); rt = window.setTimeout(build, 150); });
     // 切換深淺色時重畫（顏色跟著主題）
-    new MutationObserver(() => draw()).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-    matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => draw());
+    new MutationObserver(() => { spriteColor = ''; draw(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { spriteColor = ''; draw(); });
     if (!still) {
-      addEventListener('scroll', onScroll, { passive: true });
+      // 只有畫布在畫面附近時才跟著捲動計算
+      let near = false;
+      new IntersectionObserver(([e]) => { near = e.isIntersecting; if (near) onScroll(); }, { rootMargin: '30% 0px' }).observe(canvas);
+      addEventListener('scroll', () => { if (near) onScroll(); }, { passive: true });
       onScroll();
     }
   }
