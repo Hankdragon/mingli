@@ -125,12 +125,23 @@ const faqSchema = {
     padding-block: clamp(2rem, 6vw, 5rem) clamp(9rem, 20vw, 17rem);
   }
   .hero-grid { position: relative; z-index: 1; }
+  /* 電腦：開頭區盡量一個畫面放得下，第一眼就看到湖面 */
+  @media (min-width: 60rem) {
+    .hero { padding-block: clamp(1.5rem, 4vw, 3.5rem) clamp(8rem, 12vw, 12rem); }
+  }
   .services { padding-top: clamp(2.5rem, 4vw, 3rem); }
   .hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(2rem, 5vw, 4rem); align-items: center; }
   .title { font-size: clamp(2.6rem, 1.4rem + 4.6vw, 5.25rem); line-height: 1.15; letter-spacing: 0.2em; font-weight: 700; }
   /* 標題與介紹之間的銅色細線 */
   .title::after { content: ''; display: block; width: 2.5rem; height: 1px; margin-top: 1.25rem; background: var(--bronze-line); }
   .title .sub { display: block; margin-top: 0.5rem; font-size: 0.42em; letter-spacing: 0.45em; color: var(--bronze); font-weight: 600; }
+  /* 文字後面留一片淡淡的霧，山水再濃也看得清楚 */
+  .hero-text { position: relative; isolation: isolate; }
+  .hero-text::before {
+    content: ''; position: absolute; inset: -18% -22% -24% -40%; z-index: -1;
+    background: radial-gradient(farthest-side, var(--paper) 58%, transparent);
+  }
+  .hero .btn-ghost { background: var(--paper); }
   .intro { display: grid; gap: 1.1rem; max-width: 28rem; }
   .lead { font-size: var(--step-1); line-height: 1.75; }
   /* 開頭文字依序淡入 */
@@ -145,7 +156,7 @@ const faqSchema = {
   @keyframes rise { from { opacity: 0; transform: translateY(0.9rem); } to { opacity: 1; transform: none; } }
   .mode { color: var(--ink-soft); font-size: var(--step--1); letter-spacing: 0.1em; }
   .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 0.5rem; }
-  .hero-art { max-width: 32rem; justify-self: end; width: 100%; position: relative; isolation: isolate; }
+  .hero-art { max-width: min(32rem, 60svh); justify-self: end; width: 100%; position: relative; isolation: isolate; }
   /* 羅盤後面一圈淡淡的光暈，讓它從背景浮出來 */
   .hero-art::before {
     content: ''; position: absolute; inset: -9%; z-index: -1; border-radius: 50%;
@@ -156,6 +167,7 @@ const faqSchema = {
   @media (max-width: 59.99rem) {
     .hero-grid { grid-template-columns: 1fr; gap: 2.5rem; }
     .hero-art { justify-self: center; max-width: 22rem; }
+    .hero { padding-bottom: clamp(12rem, 34vw, 16rem); }
   }
   @media (max-width: 29.99rem) {
     .hero { padding-top: 1.75rem; }
