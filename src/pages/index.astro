@@ -27,7 +27,8 @@ const faqSchema = {
 <Base jsonld={[faqSchema]} footerContacts={false} heroCta>
   <section class="hero">
     <Landscape />
-    <div class="wrap hero-grid">
+    <div class="hero-moon"><Compass /></div>
+    <div class="wrap hero-inner">
       <div class="hero-text">
         <div class="intro">
           <h1 class="title">{site.name}<span class="sub">{site.subtitle}</span></h1>
@@ -43,8 +44,10 @@ const faqSchema = {
           </div>
         </div>
       </div>
-      <div class="hero-art"><Compass /></div>
     </div>
+    <a class="scroll-hint" href="#services" aria-label="往下看服務項目">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+    </a>
   </section>
 
   <section id="services" class="section services">
@@ -118,25 +121,25 @@ const faqSchema = {
 </Base>
 
 <style>
-  /* Hero */
+  /* Hero：整個畫面就是一幅山水，標題寫在天空的留白處，羅盤像月亮掛在右上角 */
   .hero {
     position: relative; isolation: isolate; overflow: hidden;
-    /* 下方留出空間給山水與水面 */
-    padding-block: clamp(2rem, 6vw, 5rem) clamp(9rem, 20vw, 17rem);
+    /* 扣掉頂端選單（固定 16px 基準，約 69px），剛好一個畫面 */
+    min-height: calc(100svh - 69px);
+    padding-block: clamp(2rem, 7vh, 5rem) clamp(14rem, 34vw, 24rem);
   }
-  .hero-grid { position: relative; z-index: 1; }
-  /* 電腦：開頭區盡量一個畫面放得下，第一眼就看到湖面 */
+  /* 電腦：山水畫高度隨寬度變，文字底下要留出山水的位置 */
   @media (min-width: 60rem) {
-    .hero { padding-block: clamp(1.5rem, 4vw, 3.5rem) clamp(8rem, 12vw, 12rem); }
+    .hero { padding-bottom: max(8rem, calc(100vw * 560 / 1440 - 16rem)); }
   }
+  .hero-inner { position: relative; z-index: 2; }
   .services { padding-top: clamp(2.5rem, 4vw, 3rem); }
-  .hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(2rem, 5vw, 4rem); align-items: center; }
   .title { font-size: clamp(2.6rem, 1.4rem + 4.6vw, 5.25rem); line-height: 1.15; letter-spacing: 0.2em; font-weight: 700; }
   /* 標題與介紹之間的銅色細線 */
   .title::after { content: ''; display: block; width: 2.5rem; height: 1px; margin-top: 1.25rem; background: var(--bronze-line); }
   .title .sub { display: block; margin-top: 0.5rem; font-size: 0.42em; letter-spacing: 0.45em; color: var(--bronze); font-weight: 600; }
   /* 文字後面留一片淡淡的霧，山水再濃也看得清楚 */
-  .hero-text { position: relative; isolation: isolate; }
+  .hero-text { position: relative; isolation: isolate; max-width: 30rem; }
   .hero-text::before {
     content: ''; position: absolute; inset: -18% -22% -24% -40%; z-index: -1;
     background: radial-gradient(farthest-side, var(--paper) 58%, transparent);
@@ -152,29 +155,46 @@ const faqSchema = {
     .intro > :nth-child(4) { animation-delay: 0.45s; }
     .glyph { transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1), background-color 0.3s; }
     .svc:hover .glyph { transform: rotate(-12deg) scale(1.06); }
+    .scroll-hint svg { animation: hint 2.4s ease-in-out infinite; }
   }
   @keyframes rise { from { opacity: 0; transform: translateY(0.9rem); } to { opacity: 1; transform: none; } }
+  @keyframes hint { 0%, 100% { transform: translateY(0); opacity: 0.5; } 50% { transform: translateY(6px); opacity: 1; } }
   .mode { color: var(--ink-soft); font-size: var(--step--1); letter-spacing: 0.1em; }
   .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 0.5rem; }
-  .hero-art { max-width: min(32rem, 60svh); justify-self: end; width: 100%; position: relative; isolation: isolate; }
-  /* 羅盤後面一圈淡淡的光暈，讓它從背景浮出來 */
-  .hero-art::before {
-    content: ''; position: absolute; inset: -9%; z-index: -1; border-radius: 50%;
-    background: radial-gradient(closest-side, var(--paper-2) 62%, transparent);
+
+  /* 羅盤月亮：掛在天空右上角，外面一圈月暈 */
+  .hero-moon {
+    /* 疊在文字的霧上面，才不會被淡化 */
+    position: absolute; z-index: 3;
+    top: clamp(1.25rem, 6vh, 4rem); right: clamp(1rem, 9vw, 11rem);
+    width: clamp(6.5rem, 17vw, 14rem);
+  }
+  .hero-moon::before {
+    content: ''; position: absolute; inset: -28%; z-index: -1; border-radius: 50%;
+    background: radial-gradient(closest-side, var(--paper-2) 55%, transparent);
   }
 
-  /* 手機、平板：羅盤和山水畫在最上面，標題和文字在下面。
-     山水畫從開頭區頂端往下鋪（高度 --ls-h），羅盤立在畫上，湖面露在羅盤下方，文字接在畫的下面 */
+  /* 往下捲的提示 */
+  .scroll-hint {
+    position: absolute; z-index: 2; left: 50%; bottom: clamp(0.75rem, 3vh, 1.75rem); translate: -50% 0;
+    display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 50%;
+    color: var(--ink);
+  }
+  .scroll-hint svg { width: 1.5rem; height: 1.5rem; }
+
+  /* 手機、平板：文字在上方天空，山水畫接在文字下面、填滿到畫面底部 */
   @media (max-width: 59.99rem) {
-    .hero { --art: 22rem; --ls-h: 33rem; padding-block: 2rem 3rem; }
-    .hero-grid { grid-template-columns: 1fr; gap: 1rem; }
-    .hero-art { justify-self: center; max-width: var(--art); order: -1; margin-bottom: calc(var(--ls-h) - var(--art) - 2rem); }
+    .hero { display: flex; flex-direction: column; padding-bottom: 0; }
   }
   @media (max-width: 29.99rem) {
-    .hero { --art: 16rem; --ls-h: 25rem; padding-top: 1.5rem; }
+    .hero { padding-top: 1.5rem; }
     .title { font-size: 2.6rem; letter-spacing: 0.16em; }
     .intro { gap: 0.9rem; }
     .lead { font-size: var(--step-0); }
+    /* 標題左邊、月亮右邊，留出空間不重疊 */
+    .hero-moon { top: 1.25rem; right: 1rem; width: 6.25rem; }
+    .hero-text { padding-top: 0.25rem; }
+    .title { max-width: calc(100% - 7rem); }
   }
 
   /* 服務 */

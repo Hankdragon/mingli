@@ -186,7 +186,9 @@ const glints = [
     </svg>
 
     <div class="fog-wrap fog-front-wrap"><div class="wash fog fog-front"></div></div>
-    <div class="wash fog veil"></div>
+    <!-- 整片雲霧（左右兩半）：一開始蓋住山水，往下捲動時向兩側散開 -->
+    <div class="curtain curtain-l"><div class="wash fog fog-l"></div></div>
+    <div class="curtain curtain-r"><div class="wash fog fog-r"></div></div>
   </div>
 </div>
 
@@ -220,13 +222,12 @@ const glints = [
     :global(:root:not([data-theme="light"])) .landscape { --far: 0.22; --mid: 0.3; --near: 0.5; --water: 0.6; }
   }
   .stage { position: absolute; inset: 0; }
-  /* 手機、平板：固定高度，畫面靠右（亭子、老樹、落葉那一側） */
+  /* 手機、平板：畫面靠右（水榭、老樹、落葉那一側） */
   @media (max-width: 59.99rem) {
-    /* 手機、平板：畫鋪在開頭區最上面，底部淡進紙色，下面接文字 */
+    /* 排在文字後面、撐滿剩下的高度；往上縮一點，讓天空的留白墊在文字下 */
     .landscape {
-      inset: 0 0 auto 0; aspect-ratio: auto; height: var(--ls-h, 25rem);
-      -webkit-mask-image: linear-gradient(to bottom, #000 82%, transparent);
-      mask-image: linear-gradient(to bottom, #000 82%, transparent);
+      position: relative; inset: auto; order: 1; aspect-ratio: auto;
+      flex: 1 1 auto; min-height: 20rem; margin-top: -5rem;
     }
     /* 讓水榭、老樹、小船都在畫面裡 */
     .stage { inset: 0 0 0 auto; height: 100%; aspect-ratio: 1440 / 560; translate: 4% 0; }
@@ -247,7 +248,15 @@ const glints = [
   .water { -webkit-mask-image: url('../assets/landscape/water.webp'); mask-image: url('../assets/landscape/water.webp'); opacity: var(--water); }
   .fog-back { -webkit-mask-image: url('../assets/landscape/fog-back.webp'); mask-image: url('../assets/landscape/fog-back.webp'); }
   .fog-front { -webkit-mask-image: url('../assets/landscape/fog-front.webp'); mask-image: url('../assets/landscape/fog-front.webp'); }
-  .veil { -webkit-mask-image: url('../assets/landscape/veil.webp'); mask-image: url('../assets/landscape/veil.webp'); opacity: 0; }
+  .fog-l { -webkit-mask-image: url('../assets/landscape/fog-l.webp'); mask-image: url('../assets/landscape/fog-l.webp'); }
+  .fog-r { -webkit-mask-image: url('../assets/landscape/fog-r.webp'); mask-image: url('../assets/landscape/fog-r.webp'); }
+  /* 雲霧平常半透明，山水隱約可見；捲動時（--p 0 → 1）往兩側散開、變淡 */
+  .curtain { opacity: calc(1 - var(--p)); }
+  .curtain > .fog { opacity: 0.62; }
+  /* 手機畫面小，霧淡一點，山水才看得清楚 */
+  @media (max-width: 59.99rem) { .curtain > .fog { opacity: 0.42; } }
+  .curtain-l { translate: calc(var(--p) * -60%) 0; }
+  .curtain-r { translate: calc(var(--p) * 60%) 0; }
   .fog-wrap { opacity: var(--fogs); }
 
   /* SVG 物件 */
@@ -283,7 +292,9 @@ const glints = [
 
   @media (prefers-reduced-motion: no-preference) {
     /* 開場：整片雲霧散開，山水慢慢浮現 */
-    :global(html.js) .veil { animation: ls-veil-out 3.6s 0.1s cubic-bezier(0.3, 0.6, 0.2, 1) both; }
+    /* 開場：雲霧先濃濃蓋住，再慢慢退到半透明 */
+    :global(html.js) .curtain > .fog { animation: ls-veil-in 3.6s 0.1s cubic-bezier(0.3, 0.6, 0.2, 1) both, ls-drift-c 34s 3.7s ease-in-out infinite alternate; }
+    :global(html.js) .curtain-r > .fog { animation-name: ls-veil-in, ls-drift-d; }
     :global(html.js) .far, :global(html.js) .mid { animation: ls-settle 3.6s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
 
     .fog-back { animation: ls-drift-a 38s ease-in-out infinite alternate; }
@@ -313,10 +324,10 @@ const glints = [
     .d0, .r0 { animation-delay: 2s; }
   }
 
-  @keyframes ls-veil-out {
-    from { opacity: 1; transform: scale(1); }
-    to { opacity: 0; transform: scale(1.12) translateY(-30px); }
-  }
+  /* 開場時雲霧整片蓋住，退回平常的濃度 */
+  @keyframes ls-veil-in { from { opacity: 1; transform: scale(1.06); } }
+  @keyframes ls-drift-c { from { transform: translateX(0); } to { transform: translateX(-40px); } }
+  @keyframes ls-drift-d { from { transform: translateX(0); } to { transform: translateX(40px); } }
   @keyframes ls-settle { from { transform: translateY(18px); } to { transform: none; } }
   @keyframes ls-drift-a { from { transform: translateX(-50px); } to { transform: translateX(70px); } }
   @keyframes ls-drift-b { from { transform: translateX(60px); } to { transform: translateX(-60px); } }

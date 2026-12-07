@@ -148,6 +148,7 @@ cloud2 = fbm(220, 28, 5)
 fog_front = smooth(0.45, 0.75, cloud2) * np.exp(-((ys - 438) / 26) ** 2)
 save('fog-front', fog_front)
 
-# 開場的雲霧：整片蓋住，載入後散開
-veil = np.clip(0.55 + 0.6 * smooth(0.25, 0.7, fbm(300, 90, 5)), 0, 1) * smooth(-40, 120, ys)
-save('veil', veil)
+# 整片雲霧：分成左右兩半，往下捲動時各自往兩側散開
+veil = np.clip(0.45 + 0.7 * smooth(0.25, 0.72, fbm(300, 90, 5)), 0, 1) * smooth(-40, 160, ys)
+save('fog-l', veil * (1 - smooth(0.4 * W, 0.62 * W, xs)))
+save('fog-r', veil * smooth(0.38 * W, 0.6 * W, xs))
