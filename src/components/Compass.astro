@@ -106,19 +106,19 @@ const dividers = Array.from({ length: 24 }, (_, i) => 7.5 + i * 15);
 
   .spin, .needle { transform-box: view-box; transform-origin: 50% 50%; }
 
-  /* 載入時唯一的動態：外兩圈轉回定位，指針擺盪後停在正南 */
+  /* keyframes 名稱是全域的（Astro 不會隔離），一律加 compass-／needle- 前綴，避免和其他元件撞名 */
   @media (prefers-reduced-motion: no-preference) {
     /* 載入時轉回定位，之後外圈與八卦圈非常緩慢地反向轉動，指針輕輕擺動 */
-    .spin-outer { animation: align-outer 2.6s cubic-bezier(.2,.7,.2,1) both, drift 240s linear 2.6s infinite; }
-    .spin-mid { animation: align-mid 2.6s cubic-bezier(.2,.7,.2,1) both, drift-back 320s linear 2.6s infinite; }
-    .needle { animation: settle 3s cubic-bezier(.3,.6,.3,1) 0.2s both, sway 7s ease-in-out 3.2s infinite; }
+    .spin-outer { animation: compass-align-outer 2.6s cubic-bezier(.2,.7,.2,1) both, compass-drift 240s linear 2.6s infinite; }
+    .spin-mid { animation: compass-align-mid 2.6s cubic-bezier(.2,.7,.2,1) both, compass-drift-back 320s linear 2.6s infinite; }
+    .needle { animation: needle-settle 3s cubic-bezier(.3,.6,.3,1) 0.2s both, needle-sway 7s ease-in-out 3.2s infinite; }
   }
-  @keyframes drift { to { transform: rotate(360deg); } }
-  @keyframes drift-back { to { transform: rotate(-360deg); } }
-  @keyframes sway { 0%, 100% { transform: rotate(0); } 30% { transform: rotate(2.5deg); } 65% { transform: rotate(-1.8deg); } }
-  @keyframes align-outer { from { transform: rotate(-52deg); } to { transform: rotate(0); } }
-  @keyframes align-mid { from { transform: rotate(38deg); } to { transform: rotate(0); } }
-  @keyframes settle {
+  @keyframes compass-drift { to { transform: rotate(360deg); } }
+  @keyframes compass-drift-back { to { transform: rotate(-360deg); } }
+  @keyframes needle-sway { 0%, 100% { transform: rotate(0); } 30% { transform: rotate(2.5deg); } 65% { transform: rotate(-1.8deg); } }
+  @keyframes compass-align-outer { from { transform: rotate(-52deg); } to { transform: rotate(0); } }
+  @keyframes compass-align-mid { from { transform: rotate(38deg); } to { transform: rotate(0); } }
+  @keyframes needle-settle {
     0% { transform: rotate(70deg); }
     30% { transform: rotate(-34deg); }
     52% { transform: rotate(15deg); }
