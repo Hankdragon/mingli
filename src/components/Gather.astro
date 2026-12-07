@@ -39,7 +39,8 @@ const { word } = Astro.props;
       off.width = Math.ceil(W); off.height = Math.ceil(H);
       const o = off.getContext('2d');
       if (!o) return;
-      o.font = `700 ${size}px ${family}`;
+      // 取樣用粗黑體：筆畫粗而均勻，小字才排得滿、整個字讀得清楚（小字本身仍用明體）
+      o.font = `900 ${size}px ${getComputedStyle(document.body).fontFamily || 'sans-serif'}`;
       o.textAlign = 'center'; o.textBaseline = 'middle';
       // 一個字一個字排，字距留一點
       const chars = [...word];
@@ -48,25 +49,27 @@ const { word } = Astro.props;
       chars.forEach((c, i) => o.fillText(c, W / 2 - total / 2 + size / 2 + i * (size + gap), H / 2));
       const data = o.getImageData(0, 0, off.width, off.height).data;
       // 取樣間距：照字的大小取（字越大取得越疏），小字要夠密，字形才讀得出來；
-      // 上限 2200 個只是保險（小字都預先畫好，貼圖很快，這個數量手機也順）
+      // 上限 2600 個只是保險（小字都預先畫好，貼圖很快，這個數量手機也順）
       const sample = (st: number) => {
         const out: [number, number][] = [];
         for (let y = 0; y < off.height; y += st) {
           for (let x = 0; x < off.width; x += st) {
-            if (data[(y * off.width + x) * 4 + 3] > 140) out.push([x, y]);
+            if (data[(y * off.width + x) * 4 + 3] > 90) out.push([x, y]);
           }
         }
         return out;
       };
-      let step = Math.max(3, Math.round(size / 34));
+      // 小字排成整齊的格子、一格一字，字和字剛好相鄰、不重疊
+      // 手機上的小字本來就小到看不清單字，格子放寬一點，數量少、捲起來順
+      let step = Math.max(W < 700 ? 5 : 4, Math.round(size / 42));
       let pts = sample(step);
-      while (pts.length > 2200) pts = sample(++step);
+      while (pts.length > (W < 700 ? 1200 : 2600)) pts = sample(++step);
       seed = 20261207;
       parts = pts.map(([tx, ty]) => ({
         // 散開時：一條橫向的雲帶，上下有些參差
         sx: W * (-0.05 + rand() * 1.1), sy: H * 0.5 + gauss() * H * 0.38,
         sr: (rand() - 0.5) * 1.6, ss: step * (0.9 + rand() * 1.4), sa: 0.25 + rand() * 0.6,
-        tx, ty, ts: step * 1.35, ch: CHARS[Math.floor(rand() * CHARS.length)], d: rand() * 0.35,
+        tx, ty, ts: step, ch: CHARS[Math.floor(rand() * CHARS.length)], d: rand() * 0.35,
       }));
       draw();
     };
@@ -112,8 +115,8 @@ const { word } = Astro.props;
         const s = p.ss + (p.ts - p.ss) * t;
         const a = p.sa + (1 - p.sa) * t;
         const img = sprites.get(p.ch)?.[a > 0.9 ? 3 : a > 0.67 ? 2 : a > 0.42 ? 1 : 0];
-        // 小圖裡的字只佔八成，貼的時候放大一點，字的大小才和原本一樣、彼此靠得夠近
-        const z = s * 1.22;
+        // 小圖裡的字只佔八成，貼的時候放大一點：聚好時字的大小約等於一格（不會疊在一起）
+        const z = s * 1.18;
         if (img) ctx.drawImage(img, x - z / 2, y - z / 2, z, z);
       }
     };
