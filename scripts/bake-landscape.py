@@ -33,9 +33,9 @@ def mix(a, b, t):
 # 各模式的顏色與濃淡（和網站的配色一致）
 THEMES = {
     'light': dict(paper=hexrgb('#f4f2ef'), ink=hexrgb('#000000'), far=mix(hexrgb('#000000'), hexrgb('#3e5d78'), 0.38), leaf=hexrgb('#6c7d55'),
-                  o_far=0.55, o_water=0.62, o_shore=0.8, o_cloud=0.66, o_bamboo=1.0, o_leaf=0.9, o_mist=0.85, o_veil=0.16, o_haze=0.8, o_grain=0.035),
+                  o_far=0.55, o_water=0.62, o_shore=0.8, o_cloud=1.0, o_bamboo=1.0, o_leaf=0.9, o_mist=0.85, o_veil=0.08, o_haze=0.6, o_grain=0.035),
     'dark': dict(paper=hexrgb('#202429'), ink=hexrgb('#eceff2'), far=mix(hexrgb('#eceff2'), hexrgb('#8fb0cc'), 0.3), leaf=hexrgb('#8fa27a'),
-                 o_far=0.32, o_water=0.42, o_shore=0.55, o_cloud=0.4, o_bamboo=0.7, o_leaf=0.9, o_mist=0.85, o_veil=0.16, o_haze=0.72, o_grain=0.03),
+                 o_far=0.32, o_water=0.42, o_shore=0.55, o_cloud=0.75, o_bamboo=0.7, o_leaf=0.9, o_mist=0.85, o_veil=0.08, o_haze=0.55, o_grain=0.03),
 }
 
 
@@ -90,7 +90,7 @@ for old in OUT.glob('*.webp'):
 paper_tile = np.asarray(Image.open(MASKS / 'paper.webp'), np.float32)[..., 3] / 255
 
 for scene in ('wide', 'tall'):
-    m = {n: alpha(f'{scene}-{n}') for n in ('far', 'water', 'mist', 'shore', 'cloud-a', 'cloud-b', 'veil-l', 'veil-r', 'haze', 'bamboo', 'bamboo-back', 'branch', 'branch-leaves')}
+    m = {n: alpha(f'{scene}-{n}') for n in ('far', 'water', 'mist', 'shore', 'cloud-A', 'cloud-L', 'veil-l', 'veil-r', 'haze', 'bamboo', 'bamboo-back', 'branch', 'branch-leaves')}
     H, W = m['far'].shape
     xs = np.arange(W, dtype=np.float32)[None, :] / W
     grain = np.tile(paper_tile, (H // 256 + 1, W // 256 + 1))[:H, :W]
@@ -107,13 +107,14 @@ for scene in ('wide', 'tall'):
 
         # 雲霧：墨色雲氣（兩層合一）上面再蓋一層紙色雲霧，從中間分成左右兩半（中間 40%–60% 漸變交疊）。
         # 往下捲時左半往左、右半往右散開。
-        cloud = 1 - (1 - m['cloud-a']) * (1 - m['cloud-b'])
-        cloud = cloud * t['o_cloud']
+        # 雲有明暗（cloud-L：0 濃墨、1 紙白），顏色在墨色與紙色之間；cloud-A 是濃淡
+        cloud = m['cloud-A'] * t['o_cloud']
+        cloud_rgb = t['ink'] * (1 - m['cloud-L'][..., None]) + t['paper'] * m['cloud-L'][..., None]
         left = 1 - smooth(0.4, 0.6, xs)
-        # 最上面再罩一層貼著湖面的白霧，雲像是從霧裡浮出來
+        # 由下到上：貼著湖面的白霧 → 翻湧的雲 → 一層很淡的紙色霧氣
         for side, ramp, veil in (('l', left, m['veil-l']), ('r', 1 - left, m['veil-r'])):
-            c, a = over(layer(t['paper'], veil * t['o_veil']), layer(t['ink'], cloud * ramp))
-            c, a = over(layer(t['paper'], m['haze'] * ramp * t['o_haze']), (c, a))
+            c, a = over((cloud_rgb, cloud * ramp), layer(t['paper'], m['haze'] * ramp * t['o_haze']))
+            c, a = over(layer(t['paper'], veil * t['o_veil']), (c, a))
             save_rgba(OUT / f'{name}-fog-{side}.webp', c, a)
 
         # 竹林：後景（淡）與前景（濃）合成一張，一起隨風搖

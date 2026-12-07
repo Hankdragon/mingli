@@ -10,7 +10,7 @@
 - 竹竿一節一筆：兩側濃、中間淡，起筆收筆處較濃，帶飛白（乾筆拖出的白絲）；節上一道濃墨橫點。
 - 竹葉一片一筆：起筆粗、收筆尖，每片濃淡不同，三五片聚成一叢下垂。
 - 樹枝乾筆拖出，邊緣濃；葉子寬、有葉脈。
-- 雲氣用扭曲的雜訊，邊緣積墨較濃，像墨在宣紙上暈開。
+- 湖上的雲在 scripts/paint-clouds.py。
 小船、落葉、漣漪、飛鳥是 Landscape.astro 裡的 SVG；落葉的起點要對得上這裡印出的枝頭位置。
 """
 from pathlib import Path
@@ -278,66 +278,8 @@ def paint(name, W, H, S, horizon, peaks, back, spit, bamboo, branch, pavilion, t
     mist = np.maximum(mist, 0.8 * smooth(0.48, 0.78, fbm(300, 70, 5)) * smooth(horizon + 40, H, ys) * 0.7)
     save('mist', mist)
 
-    # ---------- 墨色雲氣：一團團像墨滴進水裡暈開的雲 ----------
-    # 每一團是壓扁的圓，邊緣用雜訊扭成捲曲的雲頭；上緣淡（留白透光）、下緣濃；
-    # 團與團疊起來墨會加深，輪廓上再積一點墨，最後拉出幾縷淡淡的煙絲。
-    warp = fbm(70, 45, 4)
-    fine = fbm(16, 11, 3)
-    wisp_src = fbm(150, 26, 5)
+    # 湖上的雲改由 scripts/paint-clouds.py 畫
     lake = H - horizon
-
-    warp2 = fbm(24, 18, 3)
-
-    def ink_clouds(seed, banks, dens):
-        """banks：一條條雲帶（中心 y、左端 x、長度、雲頭大小）。每條雲帶由一串雲頭連成，
-        雲頭上緣捲曲、下緣平而淡，像山水畫裡橫在湖上的雲。"""
-        rs = np.random.default_rng(seed)
-        A = np.zeros((PH, PW), np.float32)
-        for by, bx, blen, br in banks:
-            x = bx
-            while x < bx + blen:
-                f = (x - bx) / blen
-                r = br * rs.uniform(0.6, 1.15) * (0.55 + 0.45 * np.sin(np.pi * f))  # 兩端小、中間大
-                rx, ry = r * rs.uniform(1.0, 1.5), r * rs.uniform(0.8, 1.15)
-                cx, cy = x, by - r * 0.35 + rs.uniform(-0.3, 0.15) * br
-                x += r * rs.uniform(0.4, 0.75)  # 雲頭彼此重疊，連成一片
-                x0, y0p = max(0, int((cx - rx * 1.6) * S)), max(0, int((cy - ry * 1.6) * S))
-                x1, y1p = min(PW, int((cx + rx * 1.6) * S)), min(PH, int((cy + ry * 2.6) * S))
-                if x1 <= x0 or y1p <= y0p:
-                    continue
-                gx, gy = xs[y0p:y1p, x0:x1], ys[y0p:y1p, x0:x1]
-                dx, dy = (gx - cx) / rx, (gy - cy) / ry
-                dyy = np.where(dy > 0, dy * 0.45, dy)  # 下半部拉長、慢慢淡掉
-                d = np.sqrt(dx * dx + dyy * dyy) + (warp[y0p:y1p, x0:x1] - 0.5) * 0.7 + (warp2[y0p:y1p, x0:x1] - 0.5) * 0.35
-                core = smooth(1.0, 0.25, d)
-                shade = 0.35 + 0.65 * smooth(-0.95, 0.5, dy)  # 雲頭上緣淡（留白透光）、裡面濃
-                bottom = 1 - smooth(0.15, 1.5, dy)             # 雲底慢慢化進水氣
-                a = core * shade * bottom * rs.uniform(0.3, 0.75) * dens
-                sub = A[y0p:y1p, x0:x1]
-                A[y0p:y1p, x0:x1] = sub + a * (1 - sub)
-        # 輪廓積墨：濃淡變化最快的地方再加深一點，像墨在宣紙上暈開的水痕
-        gy_, gx_ = np.gradient(gaussian_filter(A, 1.5 * S))
-        rim = np.sqrt(gx_ ** 2 + gy_ ** 2) * S * 26
-        A = np.clip(A * (0.72 + 0.28 * fine) + np.clip(rim, 0, 1) * 0.25 * (A > 0.03), 0, 1)
-        # 煙絲：雲帶附近拉出幾縷橫向的淡煙
-        near = gaussian_filter(A, 18 * S)
-        wisps = smooth(0.55, 0.8, wisp_src) * np.clip(near * 3, 0, 1) * 0.3
-        return np.clip(A + wisps * (1 - A), 0, 1) * (1 - 0.5 * smooth(H * 0.92, H, ys))
-
-    def bands(seed, count, y0, y1, r0, r1):
-        rs = np.random.default_rng(seed)
-        out = []
-        for i in range(count):
-            t = (i + rs.uniform(0.1, 0.9)) / count  # 由遠到近
-            y = y0 + t * (y1 - y0)
-            length = W * rs.uniform(0.35, 0.75)
-            x = rs.uniform(-0.25 * W, W - length * 0.6)
-            out.append((y, x, length, r0 + t * (r1 - r0)))
-        return out
-
-    # 前景：大團雲帶、靠近畫面下方；中景：細長的雲帶、靠近湖心
-    save('cloud-a', ink_clouds(11, bands(5, 4, horizon + lake * 0.55, H * 0.98, lake * 0.1, lake * 0.17), 0.85))
-    save('cloud-b', ink_clouds(23, bands(9, 4, horizon + lake * 0.3, horizon + lake * 0.62, lake * 0.04, lake * 0.08), 0.7))
 
     # ---------- 籠罩湖面的霧：貼著水面一層層橫向的白霧，遠處（水平線一帶）最濃 ----------
     lt_ = np.clip((ys - horizon) / lake, -1, 1)
