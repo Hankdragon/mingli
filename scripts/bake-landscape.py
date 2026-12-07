@@ -33,9 +33,9 @@ def mix(a, b, t):
 # 各模式的顏色與濃淡（和網站的配色一致）
 THEMES = {
     'light': dict(paper=hexrgb('#f4f2ef'), ink=hexrgb('#000000'), far=mix(hexrgb('#000000'), hexrgb('#3e5d78'), 0.38), leaf=hexrgb('#6c7d55'),
-                  o_far=0.55, o_water=0.62, o_shore=0.8, o_cloud=0.55, o_bamboo=1.0, o_leaf=0.9, o_mist=0.85, o_veil=0.3, o_grain=0.035),
+                  o_far=0.55, o_water=0.62, o_shore=0.8, o_cloud=0.66, o_bamboo=1.0, o_leaf=0.9, o_mist=0.85, o_veil=0.16, o_grain=0.035),
     'dark': dict(paper=hexrgb('#202429'), ink=hexrgb('#eceff2'), far=mix(hexrgb('#eceff2'), hexrgb('#8fb0cc'), 0.3), leaf=hexrgb('#8fa27a'),
-                 o_far=0.32, o_water=0.42, o_shore=0.55, o_cloud=0.24, o_bamboo=0.7, o_leaf=0.9, o_mist=0.85, o_veil=0.3, o_grain=0.03),
+                 o_far=0.32, o_water=0.42, o_shore=0.55, o_cloud=0.4, o_bamboo=0.7, o_leaf=0.9, o_mist=0.85, o_veil=0.16, o_grain=0.03),
 }
 
 
@@ -107,7 +107,8 @@ for scene in ('wide', 'tall'):
 
         # 雲霧：墨色雲氣（兩層合一）上面再蓋一層紙色雲霧，從中間分成左右兩半（中間 40%–60% 漸變交疊）。
         # 往下捲時左半往左、右半往右散開。
-        cloud = (1 - (1 - m['cloud-a']) * (1 - m['cloud-b'])) * t['o_cloud']
+        cloud = 1 - (1 - m['cloud-a']) * (1 - m['cloud-b'])
+        cloud = cloud * t['o_cloud']
         left = 1 - smooth(0.4, 0.6, xs)
         for side, ramp, veil in (('l', left, m['veil-l']), ('r', 1 - left, m['veil-r'])):
             c, a = over(layer(t['paper'], veil * t['o_veil']), layer(t['ink'], cloud * ramp))
