@@ -179,8 +179,9 @@ const faqSchema = {
   .intro { display: grid; justify-items: center; gap: 1rem; position: relative; isolation: isolate; }
   /* 文字後面一片淡霧，畫再濃也看得清楚 */
   .intro::before {
-    content: ''; position: absolute; inset: -25% -20%; z-index: -1;
-    background: radial-gradient(closest-side, color-mix(in srgb, var(--wash) 70%, transparent), transparent);
+    content: ''; position: absolute; inset: -12% -10%; z-index: -1;
+    /* 只是讓字更好讀的一抹淡霧，不要把後面的雲洗掉 */
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--wash) 55%, transparent), transparent);
   }
   .title { font-size: clamp(2.8rem, 1.6rem + 4.6vw, 5.25rem); line-height: 1.15; letter-spacing: 0.24em; font-weight: 700; text-indent: 0.24em; }
   .title-name, .title .sub { display: block; }
