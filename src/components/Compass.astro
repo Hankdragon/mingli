@@ -79,12 +79,34 @@ const dividers = Array.from({ length: 24 }, (_, i) => 7.5 + i * 15);
   <circle cx={C} cy={C} r="62" class="pool" />
   <line x1={C} y1={C - 52} x2={C} y2={C + 52} class="hair" />
   <line x1={C - 52} y1={C} x2={C + 52} y2={C} class="hair" />
-  <g class="needle">
+  <g class="needle" data-needle>
     <path d={`M${C} ${C - 48} L${C + 5} ${C} L${C - 5} ${C} Z`} class="needle-s" />
     <path d={`M${C} ${C + 48} L${C + 5} ${C} L${C - 5} ${C} Z`} class="needle-n" />
     <circle cx={C} cy={C} r="4.5" class="pivot" />
   </g>
 </svg>
+
+<script>
+  // 捲動頁面時指針會被「帶動」甩一下，再像真的羅盤一樣來回擺盪、慢慢停回正南
+  const needle = document.querySelector<SVGGElement>('[data-needle]');
+  if (needle && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    let angle = 0, vel = 0, last = scrollY, running = false;
+    const step = () => {
+      vel += -0.045 * angle;
+      vel *= 0.94;
+      angle += vel;
+      needle.style.setProperty('rotate', `${angle.toFixed(2)}deg`);
+      if (Math.abs(angle) > 0.05 || Math.abs(vel) > 0.05) requestAnimationFrame(step);
+      else { running = false; needle.style.removeProperty('rotate'); }
+    };
+    addEventListener('scroll', () => {
+      const dy = scrollY - last;
+      last = scrollY;
+      vel = Math.max(-5, Math.min(5, vel + dy * 0.06));
+      if (!running) { running = true; requestAnimationFrame(step); }
+    }, { passive: true });
+  }
+</script>
 
 <style>
   .compass { width: 100%; height: auto; overflow: visible; }
@@ -111,14 +133,24 @@ const dividers = Array.from({ length: 24 }, (_, i) => 7.5 + i * 15);
     /* 載入時轉回定位，之後外圈與八卦圈非常緩慢地反向轉動，指針輕輕擺動 */
     .spin-outer { animation: align-outer 2.6s cubic-bezier(.2,.7,.2,1) both, drift 240s linear 2.6s infinite; }
     .spin-mid { animation: align-mid 2.6s cubic-bezier(.2,.7,.2,1) both, drift-back 320s linear 2.6s infinite; }
-    .needle { animation: settle 3s cubic-bezier(.3,.6,.3,1) 0.2s both, sway 7s ease-in-out 3.2s infinite; }
+    .needle { animation: needle-settle 3s cubic-bezier(.3,.6,.3,1) 0.2s both, needle-wobble 9s ease-in-out 3.2s infinite; }
   }
   @keyframes drift { to { transform: rotate(360deg); } }
   @keyframes drift-back { to { transform: rotate(-360deg); } }
-  @keyframes sway { 0%, 100% { transform: rotate(0); } 30% { transform: rotate(2.5deg); } 65% { transform: rotate(-1.8deg); } }
+  /* 每隔一段時間像被地磁牽動一樣抖一下，再慢慢停回正南 */
+  @keyframes needle-wobble {
+    0%, 100% { transform: rotate(0); }
+    6% { transform: rotate(9deg); }
+    13% { transform: rotate(-6deg); }
+    20% { transform: rotate(3.5deg); }
+    27% { transform: rotate(-1.6deg); }
+    34% { transform: rotate(0.6deg); }
+    40% { transform: rotate(0); }
+    70% { transform: rotate(1.2deg); }
+  }
   @keyframes align-outer { from { transform: rotate(-52deg); } to { transform: rotate(0); } }
   @keyframes align-mid { from { transform: rotate(38deg); } to { transform: rotate(0); } }
-  @keyframes settle {
+  @keyframes needle-settle {
     0% { transform: rotate(70deg); }
     30% { transform: rotate(-34deg); }
     52% { transform: rotate(15deg); }

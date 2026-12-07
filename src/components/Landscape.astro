@@ -278,51 +278,51 @@ const glints = [
 
   @media (prefers-reduced-motion: no-preference) {
     /* 開場：整片雲霧散開，山水慢慢浮現 */
-    :global(html.js) .veil { animation: veil-out 3.6s 0.1s cubic-bezier(0.3, 0.6, 0.2, 1) both; }
-    :global(html.js) .far, :global(html.js) .mid { animation: settle 3.6s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+    :global(html.js) .veil { animation: ls-veil-out 3.6s 0.1s cubic-bezier(0.3, 0.6, 0.2, 1) both; }
+    :global(html.js) .far, :global(html.js) .mid { animation: ls-settle 3.6s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
 
-    .fog-back { animation: drift-a 38s ease-in-out infinite alternate; }
-    .fog-front { animation: drift-b 30s ease-in-out infinite alternate; }
-    .water { animation: lap 9s ease-in-out infinite alternate; }
-    .sway-0 { animation: sway 7s ease-in-out infinite alternate; }
-    .sway-1 { animation: sway 8.5s -3s ease-in-out infinite alternate; }
-    .sway-2 { animation: sway 6.2s -1.5s ease-in-out infinite alternate; }
-    .tree { animation: tree 11s ease-in-out infinite alternate; }
-    .boat-move { animation: row 70s ease-in-out infinite alternate; }
-    .boat { animation: bob 5s ease-in-out infinite; }
-    .wake { animation: wake 5s ease-out infinite; }
+    .fog-back { animation: ls-drift-a 38s ease-in-out infinite alternate; }
+    .fog-front { animation: ls-drift-b 30s ease-in-out infinite alternate; }
+    .water { animation: ls-lap 9s ease-in-out infinite alternate; }
+    .sway-0 { animation: ls-sway 7s ease-in-out infinite alternate; }
+    .sway-1 { animation: ls-sway 8.5s -3s ease-in-out infinite alternate; }
+    .sway-2 { animation: ls-sway 6.2s -1.5s ease-in-out infinite alternate; }
+    .tree { animation: ls-tree 11s ease-in-out infinite alternate; }
+    .boat-move { animation: ls-row 70s ease-in-out infinite alternate; }
+    .boat { animation: ls-bob 5s ease-in-out infinite; }
+    .wake { animation: ls-wake 5s ease-out infinite; }
     .w2 { animation-delay: -2.5s; }
-    .glint { animation: glint 6s ease-in-out infinite; }
+    .glint { animation: ls-glint 6s ease-in-out infinite; }
     .g1 { animation-duration: 7.5s; animation-delay: -2s; }
     .g2 { animation-duration: 5.2s; animation-delay: -4s; }
-    .flock { animation: flock 40s 3s linear infinite; }
-    .bird { animation: flap 0.7s ease-in-out infinite alternate; }
+    .flock { animation: ls-flock 40s 3s linear infinite; }
+    .bird { animation: ls-flap 0.7s ease-in-out infinite alternate; }
     .b2 .bird { animation-duration: 0.62s; }
     .b3 .bird { animation-duration: 0.78s; }
-    .drop { animation: drop 24s linear infinite; }
-    .ring { animation: ring 24s ease-out infinite; }
-    .ring2 { animation-name: ring2; }
+    .drop { animation: ls-drop 24s linear infinite; }
+    .ring { animation: ls-ring 24s ease-out infinite; }
+    .ring2 { animation-name: ls-ring2; }
     .d1, .r1 { animation-delay: 6s; }
     .d2, .r2 { animation-delay: 12s; }
     .d3, .r3 { animation-delay: 18s; }
     .d0, .r0 { animation-delay: 2s; }
   }
 
-  @keyframes veil-out {
+  @keyframes ls-veil-out {
     from { opacity: 1; transform: scale(1); }
     to { opacity: 0; transform: scale(1.12) translateY(-30px); }
   }
-  @keyframes settle { from { transform: translateY(18px); } to { transform: none; } }
-  @keyframes drift-a { from { transform: translateX(-50px); } to { transform: translateX(70px); } }
-  @keyframes drift-b { from { transform: translateX(60px); } to { transform: translateX(-60px); } }
-  @keyframes lap { from { transform: scale(1.004, 1); } to { transform: scale(1.012, 1.012); } }
-  @keyframes sway { from { transform: rotate(-1.6deg); } to { transform: rotate(1.8deg); } }
-  @keyframes tree { from { transform: rotate(-0.6deg); } to { transform: rotate(0.9deg); } }
-  @keyframes row { from { transform: translate(700px, 470px); } to { transform: translate(1060px, 474px); } }
-  @keyframes bob { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(2px) rotate(-1.5deg); } }
-  @keyframes wake { 0% { opacity: 0.3; transform: scale(0.6); } 100% { opacity: 0; transform: scale(1.6); } }
-  @keyframes glint { 0%, 100% { opacity: 0.08; transform: translateX(-6px) scaleX(0.7); } 50% { opacity: 0.7; transform: translateX(6px) scaleX(1); } }
-  @keyframes flock {
+  @keyframes ls-settle { from { transform: translateY(18px); } to { transform: none; } }
+  @keyframes ls-drift-a { from { transform: translateX(-50px); } to { transform: translateX(70px); } }
+  @keyframes ls-drift-b { from { transform: translateX(60px); } to { transform: translateX(-60px); } }
+  @keyframes ls-lap { from { transform: scale(1.004, 1); } to { transform: scale(1.012, 1.012); } }
+  @keyframes ls-sway { from { transform: rotate(-1.6deg); } to { transform: rotate(1.8deg); } }
+  @keyframes ls-tree { from { transform: rotate(-0.6deg); } to { transform: rotate(0.9deg); } }
+  @keyframes ls-row { from { transform: translate(700px, 470px); } to { transform: translate(1060px, 474px); } }
+  @keyframes ls-bob { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(2px) rotate(-1.5deg); } }
+  @keyframes ls-wake { 0% { opacity: 0.3; transform: scale(0.6); } 100% { opacity: 0; transform: scale(1.6); } }
+  @keyframes ls-glint { 0%, 100% { opacity: 0.08; transform: translateX(-6px) scaleX(0.7); } 50% { opacity: 0.7; transform: translateX(6px) scaleX(1); } }
+  @keyframes ls-flock {
     0% { opacity: 0; transform: translate(560px, 250px) scale(1); }
     3% { opacity: 1; }
     30% { opacity: 0.8; transform: translate(900px, 150px) scale(0.6); }
@@ -331,10 +331,10 @@ const glints = [
   .b1 { transform: translate(0, 0); }
   .b2 { transform: translate(-26px, 12px); }
   .b3 { transform: translate(-46px, -6px); }
-  @keyframes flap { from { transform: scaleY(1); } to { transform: scaleY(-0.5); } }
+  @keyframes ls-flap { from { transform: scaleY(1); } to { transform: scaleY(-0.5); } }
 
   /* 落葉：24 秒一輪。0–30% 從枝頭盤旋落下，30% 碰到水面，之後漂著、慢慢沉下去 */
-  @keyframes drop {
+  @keyframes ls-drop {
     0% { opacity: 0; transform: translate(0, 0) rotate(0); }
     3% { opacity: 0.75; }
     10% { transform: translate(14px, 32px) rotate(80deg); }
@@ -345,12 +345,12 @@ const glints = [
     62% { opacity: 0; transform: translate(32px, 148px) rotate(304deg) scale(0.6, 0.3); }
     100% { opacity: 0; transform: translate(32px, 148px) rotate(304deg) scale(0.6, 0.3); }
   }
-  @keyframes ring {
+  @keyframes ls-ring {
     0%, 29.5% { opacity: 0; transform: scale(0.15); }
     31% { opacity: 0.6; }
     48%, 100% { opacity: 0; transform: scale(2.6); }
   }
-  @keyframes ring2 {
+  @keyframes ls-ring2 {
     0%, 32% { opacity: 0; transform: scale(0.15); }
     34% { opacity: 0.4; }
     55%, 100% { opacity: 0; transform: scale(3.4); }
