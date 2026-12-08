@@ -12,7 +12,7 @@
 
 聯絡方式留空字串（`""`）就不會顯示。`booking.primary` 決定主要預約按鈕用哪一種（`line`、`phone`、`mail`）。
 
-分享到 LINE／Facebook 時的預覽圖是 `public/og.png`，改了名稱記得換一張。
+分享到 LINE／Facebook 時的預覽圖是 `public/og.jpg`，由 `python3 scripts/make-og.py` 產生（用首頁的水墨湖景、標誌和文字排好再截圖）；改了名稱、服務或山水畫時重新執行一次。
 
 ## 本機預覽
 

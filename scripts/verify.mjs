@@ -86,7 +86,7 @@ for (const [file, html] of pages) {
 }
 
 // 3. 必要檔案
-for (const f of ['robots.txt', 'sitemap-index.xml', 'favicon.svg', 'og.png', '404.html']) {
+for (const f of ['robots.txt', 'sitemap-index.xml', 'favicon.svg', 'og.jpg', '404.html']) {
   if (!(await exists(join(DIST, f)))) fail(f, '檔案不存在');
 }
 
