@@ -41,9 +41,9 @@ html = f'''<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><styl
   .bamboo {{ {box('bamboo')}; background-image: url("{img('bamboo')}") !important; }}
   .branch {{ {box('branch')}; background-image: url("{img('branch')}") !important; }}
   /* 文字底下一片淡霧，字才清楚 */
-  .mist {{ position: absolute; left: 50%; top: 52%; width: 860px; height: 470px; translate: -50% -50%;
+  .mist {{ position: absolute; left: 50%; top: 57%; width: 860px; height: 470px; translate: -50% -50%;
     background: radial-gradient(closest-side, rgb(244 242 239 / .92) 40%, rgb(244 242 239 / .6) 70%, transparent); }}
-  .text {{ position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; text-align: center; padding-top: 24px; }}
+  .text {{ position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; text-align: center; padding-top: 84px; }}
   .row {{ display: flex; align-items: center; gap: 34px; }}
   .logo {{ width: 150px; color: #1a1a1a; }}
   .logo svg {{ display: block; width: 100%; height: auto; }}
