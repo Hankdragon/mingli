@@ -24,6 +24,13 @@ const nav = [
       <span class="brand-name">{site.name}</span>
     </a>
 
+    <!-- 手機：右上角的「選單」按鈕，點開後從頁首下方展開選單（連結＋外觀、字級、繁簡） -->
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-menu" data-menu-btn>
+      <span class="menu-icon" aria-hidden="true"><span></span><span></span><span></span></span>
+      <span class="menu-label">選單</span>
+    </button>
+
+    <div class="menu" id="site-menu" data-menu>
     <nav aria-label="主選單">
       <ul>
         {nav.map((item) => <li><a href={item.href}>{item.label}</a></li>)}
@@ -43,6 +50,7 @@ const nav = [
     <!-- 繁簡切換：對照表與程式由 scripts/zh-hans.mjs 在建置後加入 -->
     <button class="font" type="button" data-font-toggle title="調整字體大小" aria-label="調整字體大小"><span aria-hidden="true">字</span></button>
     <button class="lang" type="button" data-script-toggle lang="zh-Hans" title="切换为简体中文" aria-label="切换为简体中文">简</button>
+    </div>
     </div>
   </div>
 </header>
@@ -75,6 +83,25 @@ const nav = [
     try { localStorage.setItem('font', next); } catch {}
   });
   buttons.forEach((b) => b.addEventListener('click', () => apply(b.dataset.themeSet as Mode)));
+
+  // 手機選單：點按鈕開關；點選單裡的連結、點選單外面、按 Esc、或畫面變寬時收起來
+  const menuBtn = document.querySelector<HTMLButtonElement>('[data-menu-btn]');
+  const menu = document.querySelector<HTMLElement>('[data-menu]');
+  if (menuBtn && menu) {
+    const setOpen = (open: boolean) => {
+      menuBtn.setAttribute('aria-expanded', String(open));
+      menu.classList.toggle('open', open);
+    };
+    menuBtn.addEventListener('click', () => setOpen(menuBtn.getAttribute('aria-expanded') !== 'true'));
+    menu.querySelectorAll('nav a').forEach((a) => a.addEventListener('click', () => setOpen(false)));
+    document.addEventListener('click', (e) => {
+      if (menu.classList.contains('open') && !menu.contains(e.target as Node) && !menuBtn.contains(e.target as Node)) setOpen(false);
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && menu.classList.contains('open')) { setOpen(false); menuBtn.focus(); }
+    });
+    matchMedia('(min-width: 48em)').addEventListener('change', (e) => { if (e.matches) setOpen(false); });
+  }
 </script>
 
 <style>
@@ -91,7 +118,9 @@ const nav = [
   .brand :global(.brand-logo) { width: 3.75em; }
   .brand-name { font: 600 1.25em/1 var(--serif); letter-spacing: 0.18em; white-space: nowrap; }
 
-  nav { margin-left: auto; }
+  /* 電腦：連結和工具列排在同一行 */
+  .menu { margin-left: auto; display: flex; align-items: center; gap: 1.5em; }
+  .menu-btn { display: none; }
   nav ul { list-style: none; display: flex; gap: 0.25em; }
   nav a {
     display: block; padding: 0.5em 0.8em; color: var(--ink); text-decoration: none;
@@ -129,21 +158,54 @@ const nav = [
   :global(html[data-font="xl"]) .font span { font-size: 1.15em; color: var(--ink); }
 
   @media (max-width: 47.99em) {
-    nav { display: none; }
-    .bar { gap: 0.9em; }
+    .bar { gap: 0.9em; position: relative; }
     .brand { gap: 0.6em; }
     .brand-name { font-size: 1.1em; letter-spacing: 0.1em; }
     .brand :global(.brand-logo) { width: 3.4em; }
-    .tools { margin-left: auto; padding: 0.2em; gap: 0.05em; }
-    .tools button { width: 2.35em; height: 2.35em; }
-    .sep { margin-inline: 0.15em; }
+
+    /* 選單按鈕：三條線，打開時變成叉叉 */
+    .menu-btn {
+      display: inline-flex; align-items: center; gap: 0.5em; margin-left: auto;
+      height: 2.75em; padding: 0 0.9em 0 0.8em;
+      color: var(--ink); background: var(--paper-2); border: 0; border-radius: 999px; cursor: pointer;
+      font: 600 0.875em/1 var(--sans, inherit); letter-spacing: 0.12em;
+    }
+    .menu-icon { position: relative; width: 1.15em; height: 0.85em; }
+    .menu-icon span {
+      position: absolute; left: 0; right: 0; height: 1.5px; border-radius: 1px; background: currentColor;
+      transition: transform 0.25s ease, opacity 0.2s ease, top 0.25s ease;
+    }
+    .menu-icon span:nth-child(1) { top: 0; }
+    .menu-icon span:nth-child(2) { top: calc(50% - 0.75px); }
+    .menu-icon span:nth-child(3) { top: calc(100% - 1.5px); }
+    .menu-btn[aria-expanded="true"] .menu-icon span:nth-child(1) { top: calc(50% - 0.75px); transform: rotate(45deg); }
+    .menu-btn[aria-expanded="true"] .menu-icon span:nth-child(2) { opacity: 0; }
+    .menu-btn[aria-expanded="true"] .menu-icon span:nth-child(3) { top: calc(50% - 0.75px); transform: rotate(-45deg); }
+
+    /* 展開的選單：從頁首下方往下展開，滿版寬 */
+    .menu {
+      position: absolute; top: 100%; left: calc(-1 * var(--gutter, 1.25rem)); right: calc(-1 * var(--gutter, 1.25rem));
+      margin: 0; padding: 0.5em var(--gutter, 1.25rem) 1.25em;
+      flex-direction: column; align-items: stretch; gap: 1em;
+      background: var(--paper); border-bottom: 1px solid var(--rule);
+      box-shadow: 0 18px 30px -18px rgb(0 0 0 / 0.25);
+      visibility: hidden; opacity: 0; translate: 0 -0.5em;
+      transition: opacity 0.2s ease, translate 0.2s ease, visibility 0s linear 0.2s;
+    }
+    .menu.open { visibility: visible; opacity: 1; translate: 0 0; transition: opacity 0.2s ease, translate 0.2s ease; }
+    nav ul { flex-direction: column; gap: 0; }
+    nav li + li { border-top: 1px solid var(--rule); }
+    nav a { padding: 1em 0.25em; font-size: 1.0625em; border-radius: 0; letter-spacing: 0.16em; }
+    nav a:hover { background: none; color: var(--bronze); }
+    .tools { align-self: center; }
+  }
+  @media (max-width: 47.99em) and (prefers-reduced-motion: reduce) {
+    .menu, .menu.open, .menu-icon span { transition: none; }
   }
   @media (max-width: 22.5em) {
-    .brand-name { display: none; }
-    .brand-name { font-size: 1em; letter-spacing: 0.04em; }
     .bar { gap: 0.6em; }
     .brand { gap: 0.45em; }
+    .brand-name { font-size: 1em; letter-spacing: 0.06em; }
     .brand :global(.brand-logo) { width: 2.9em; }
-    .tools button { width: 2.15em; height: 2.15em; }
   }
 </style>
