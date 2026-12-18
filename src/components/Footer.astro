@@ -5,6 +5,11 @@ import Icon from './Icon.astro';
 import Logo from './Logo.astro';
 import { primary, contacts } from '../lib/contacts';
 import { u } from '../lib/url';
+// 頁尾的水墨遠山與橫筆（scripts/paint-footer.py 畫的，淺色、深色各一張）
+import hillsLight from '../assets/footer/footer-mountains-light.webp';
+import hillsDark from '../assets/footer/footer-mountains-dark.webp';
+import strokeLight from '../assets/footer/footer-stroke-light.webp';
+import strokeDark from '../assets/footer/footer-stroke-dark.webp';
 interface Props {
   showContacts?: boolean;
   /** 頁面上方已有預約按鈕（首頁）：底部預約列一開始先收起來 */
@@ -22,8 +27,16 @@ const sitemap = [
   { href: u('/contact/'), label: '預約與聯絡' },
 ];
 const ext = (external: boolean) => (external ? { target: '_blank', rel: 'noopener' } : {});
+
+// 圖的網址只能寫在樣式表裡（內容安全政策不允許 style=""）；瀏覽器只下載目前模式用到的那一張
+const art = (hills: ImageMetadata, stroke: ImageMetadata, prefix = '') =>
+  `${prefix}.site-footer .hills{background-image:url("${hills.src}")}${prefix}.site-footer .legal::before{background-image:url("${stroke.src}")}`;
+const artCss = `${art(hillsLight, strokeLight)}${art(hillsDark, strokeDark, ':root[data-theme="dark"] ')}@media (prefers-color-scheme:dark){${art(hillsDark, strokeDark, ':root:not([data-theme="light"]) ')}}`;
 ---
+<style is:inline set:html={artCss}></style>
 <footer class="site-footer">
+  <!-- 首頁從霧裡的湖面開始，頁尾以一抹遠山收尾 -->
+  <div class="hills" aria-hidden="true"></div>
   <div class:list={['wrap', 'grid', { 'no-contacts': !showContacts }]}>
     <div class="about">
       <a class="brand" href={u('/')}>
@@ -105,7 +118,16 @@ const ext = (external: boolean) => (external ? { target: '_blank', rel: 'noopene
 </script>
 
 <style>
-  .site-footer { background: var(--band); border-top: 1px solid var(--rule); padding-top: clamp(2.75rem, 6vw, 4rem); }
+  /* 上緣和頁面同色（沒有接縫），到山腳的霧裡才轉成頁尾的底色 */
+  .site-footer {
+    --hills: clamp(8rem, 12.5vw, 14rem);
+    background: linear-gradient(var(--paper), var(--band) calc(var(--hills) * 0.85)) var(--band);
+  }
+  .hills {
+    height: var(--hills);
+    background-repeat: no-repeat; background-position: 50% 100%; background-size: cover;
+  }
+  .grid { margin-top: clamp(0.5rem, 1.5vw, 1rem); }
 
   .grid { display: grid; gap: 2rem 3rem; grid-template-columns: minmax(0, 1.5fr) repeat(2, minmax(0, 0.8fr)) minmax(0, 1.2fr); }
   .grid.no-contacts { grid-template-columns: minmax(0, 1.5fr) repeat(2, minmax(0, 0.8fr)); }
@@ -119,7 +141,7 @@ const ext = (external: boolean) => (external ? { target: '_blank', rel: 'noopene
   .meta li { display: flex; gap: 0.55rem; align-items: flex-start; }
   .meta :global(svg) { width: 1.05rem; height: 1.05rem; flex: none; margin-top: 0.15rem; }
 
-  .h { font: 600 var(--step--1)/1.4 var(--sans); letter-spacing: 0.12em; color: var(--ink-soft); margin-bottom: 0.8rem; }
+  .h { font: 600 var(--step-0)/1.4 var(--serif); letter-spacing: 0.2em; color: var(--ink); margin-bottom: 0.7rem; }
   .links { list-style: none; display: grid; gap: 0.15rem; }
   .links a { display: inline-block; padding-block: 0.3rem; color: var(--ink); text-decoration: none; }
   .links a:hover { color: var(--indigo); text-decoration: underline; }
@@ -135,8 +157,13 @@ const ext = (external: boolean) => (external ? { target: '_blank', rel: 'noopene
 
   .legal {
     display: grid; gap: 0.75rem;
-    margin-top: clamp(2.25rem, 5vw, 3rem); padding-block: 1.25rem 1.5rem; border-top: 1px solid var(--rule);
+    margin-top: clamp(2.25rem, 5vw, 3rem); padding-block: 0 1.5rem;
     font-size: var(--step--1); color: var(--ink-soft); line-height: 1.7;
+  }
+  /* 分隔線是一道橫筆：起筆重、收筆輕，尾端帶飛白 */
+  .legal::before {
+    content: ''; display: block; height: clamp(0.55rem, 0.9vw, 0.8rem); margin-bottom: 0.6rem;
+    background-repeat: no-repeat; background-position: 0 50%; background-size: 100% 100%;
   }
   .bottom { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1.5rem; }
   .bottom a { color: inherit; }
